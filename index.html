@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>拾页 · Markdown 转小红书多页图卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<style>
+/* ============ 基础与工作台 UI ============ */
+:root{
+  --paper:#efe9db; --paper2:#faf7ef; --ink:#26221a; --sub:#8d8574;
+  --line:#d8cfba; --acc:#b5432e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  color:var(--ink); background-color:var(--paper);
+  background-image:radial-gradient(rgba(60,48,20,.05) 1px, transparent 1.4px);
+  background-size:22px 22px; overflow:hidden;
+}
+button{font-family:inherit}
+button,.sw,.dt,.cell,.switch{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ser{font-family:'Noto Serif SC','Songti SC','STSongti-SC','SimSun',serif}
+.kai{font-family:'LXGW WenKai','Kaiti SC','STKaiti','KaiTi','SimKai',serif}
+.san{font-family:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  height:62px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 22px; border-bottom:1px solid var(--line);
+  background:rgba(250,247,239,.86); backdrop-filter:blur(8px); position:relative; z-index:10;
+}
+.brand{display:flex; align-items:center; gap:13px}
+.seal{
+  width:36px;height:36px;border-radius:8px;background:var(--acc);color:#faf6ea;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-weight:900;font-size:19px;
+  box-shadow:0 4px 10px rgba(181,67,46,.32);
+}
+.bt b{font-family:'Noto Serif SC',serif;font-size:19px;font-weight:900;letter-spacing:.1em;display:block;line-height:1.2}
+.bt span{font-size:11.5px;color:var(--sub);letter-spacing:.08em}
+.primary{
+  background:var(--ink);color:#f6f1e4;border:0;border-radius:9px;
+  padding:10px 24px;font-size:14px;letter-spacing:.18em;cursor:pointer;
+  transition:transform .15s, box-shadow .15s;
+}
+.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(38,34,26,.28)}
+.primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+
+/* ============ 主布局 ============ */
+main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
+.editor{width:min(430px,40vw);display:flex;flex-direction:column;gap:10px;min-height:0}
+.preview{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+
+/* ---- 编辑区 ---- */
+.ehead{display:flex;align-items:center;justify-content:space-between}
+.etitle{font-family:'Noto Serif SC',serif;font-weight:700;font-size:15px;letter-spacing:.2em}
+.etitle i{font-style:normal;font-size:10px;color:var(--sub);letter-spacing:.25em;margin-left:8px;vertical-align:2px}
+.ebtns{display:flex;gap:7px;position:relative}
+.ebtns > button, .ebtns .savewrap > button{
+  background:#fff;border:1px solid var(--line);border-radius:8px;
+  padding:6px 11px;font-size:12.5px;color:var(--ink);cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.ebtns > button:hover, .ebtns .savewrap > button:hover{border-color:var(--ink)}
+.savewrap{position:relative;display:inline-flex}
+.savemenu{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:172px;
+  background:#fff;border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 28px rgba(43,35,20,.18);padding:6px;
+  display:none;flex-direction:column;gap:2px;
+}
+.savemenu.show{display:flex}
+.ebtns .savemenu button{
+  border:0;background:transparent;text-align:left;
+  padding:8px 12px;border-radius:7px;font-size:13px;color:var(--ink);
+  cursor:pointer;white-space:nowrap;transition:.12s;
+}
+.ebtns .savemenu button:hover{background:#f4efe2}
+#mdInput{
+  flex:1;min-height:0;resize:none;outline:none;
+  background:#fdfbf5;border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;font-size:14px;line-height:1.9;color:var(--ink);
+  font-family:inherit;transition:border-color .2s;
+}
+#mdInput:focus{border-color:var(--acc)}
+.efoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--sub)}
+.efoot .hint{text-align:right;letter-spacing:.02em}
+
+/* ---- 版式控制面板 ---- */
+.controls{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:13px 18px;display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-end;
+  box-shadow:0 3px 14px rgba(60,48,20,.05);
+}
+.cg{display:flex;flex-direction:column;gap:7px}
+.cg label.cgl, .cgl{font-size:10.5px;color:var(--sub);letter-spacing:.22em}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fdfbf5}
+.seg button{border:0;background:transparent;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--sub);letter-spacing:.05em;transition:.15s}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#f6f1e4}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.sw{
+  width:27px;height:27px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(0,0,0,.14);
+  background:linear-gradient(135deg,var(--s1) 58%,var(--s2) 58%);
+  transition:.15s;
+}
+.sw.on{outline:2px solid var(--ink);outline-offset:2px}
+.dots{display:flex;gap:9px;align-items:center}
+.dt{
+  width:21px;height:21px;border-radius:50%;border:1px solid rgba(0,0,0,.16);
+  background:var(--c);cursor:pointer;position:relative;transition:.15s;
+}
+.dt.on{outline:2px solid var(--ink);outline-offset:2px}
+.dt.custom{background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;line-height:1}
+.dt.custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.controls input[type=text]{
+  border:1px solid var(--line);border-radius:8px;background:#fdfbf5;
+  padding:6px 11px;font-size:13px;width:150px;outline:none;font-family:inherit;color:var(--ink);
+}
+.controls input[type=text]:focus{border-color:var(--acc)}
+#inpLabel{width:208px}
+/* 署名行：输入框与方式选择同一行；两个按钮平分圆角矩形宽度 */
+.signrow{display:flex;align-items:center;gap:8px}
+#inpBy{width:112px}
+.segsign{flex:0 0 auto}
+.segsign button{flex:1 1 0;min-width:52px;padding:6px 8px}
+.switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12.5px;color:var(--sub);height:31px}
+.switch input{display:none}
+.switch i{width:36px;height:20px;border-radius:10px;background:#cfc6b0;position:relative;transition:.2s;flex:0 0 auto}
+.switch i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked + i{background:var(--acc)}
+.switch input:checked + i::after{left:18px}
+
+/* ---- 胶片带 ---- */
+.filmstrip{
+  flex:1;min-height:0;display:flex;gap:26px;align-items:flex-start;
+  overflow-x:auto;overflow-y:hidden;padding:14px 26px 26px;
+}
+.filmstrip::-webkit-scrollbar{height:9px}
+.filmstrip::-webkit-scrollbar-track{background:transparent}
+.filmstrip::-webkit-scrollbar-thumb{background:#c9bfa6;border-radius:5px}
+/* 入场动画只用位移、不用透明度（防止导出克隆时动画重播造成发暗） */
+.cell{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:zoom-in;flex:0 0 auto;animation:rise .5s both}
+@keyframes rise{from{transform:translateY(16px)}}
+.slot{position:relative}
+.cap{font-size:12px;color:var(--sub);letter-spacing:.06em}
+.empty{
+  margin:auto;display:flex;flex-direction:column;align-items:center;gap:15px;
+  border:1.5px dashed var(--line);border-radius:18px;padding:72px 96px;color:var(--sub);
+}
+.empty b{font-family:'Noto Serif SC',serif;font-size:20px;color:var(--ink);letter-spacing:.15em;font-weight:700}
+.empty button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 20px;cursor:pointer;font-size:13px}
+.empty button:hover{border-color:var(--ink)}
+
+/* ============ 图卡本体（导出对象） ============ */
+.card{
+  position:relative;overflow:hidden;transform-origin:top left;
+  box-shadow:0 14px 34px rgba(43,35,20,.18);
+  font-size:24px;line-height:1.9;letter-spacing:.03em;
+  /* 主题变量：宣纸 */
+  --bg:#f8f3e8;--ink2:#28231a;--sub2:#948a76;--acc2:#b5432e;
+  --line2:#ddd3bd;--codebg:#efe7d4;--quotebg:rgba(181,67,46,.06);
+  --markbg:rgba(181,67,46,.16);--photobg:#fffdf7;
+  background:var(--bg);color:var(--ink2);
+  border:1px solid rgba(0,0,0,.07);
+}
+.card.t-moye{
+  --bg:#181b20;--ink2:#e9e3d5;--sub2:#7e8288;--line2:#31363e;
+  --codebg:#22262d;--photobg:#20242b;border-color:rgba(255,255,255,.08);
+}
+.card.t-qingci{
+  --bg:#edf1ea;--ink2:#23312a;--sub2:#829086;--acc2:#2f6f5c;
+  --line2:#ccd6ca;--codebg:#e2e9df;--quotebg:rgba(47,111,92,.07);
+  --markbg:rgba(47,111,92,.16);--photobg:#fbfdf9;
+}
+.card.t-mika{
+  --bg:#f1e9db;--ink2:#3c2f22;--sub2:#9a8c77;--acc2:#a06a3f;
+  --line2:#ddcfb6;--codebg:#e8dcc6;--quotebg:rgba(160,106,63,.08);
+  --markbg:rgba(160,106,63,.17);--photobg:#fbf6ec;
+}
+.card.t-yanzhi{
+  --bg:#faf0ec;--ink2:#45242e;--sub2:#a4848a;--acc2:#b23a55;
+  --line2:#e6ced3;--codebg:#f4e2df;--quotebg:rgba(178,58,85,.06);
+  --markbg:rgba(178,58,85,.15);--photobg:#fdf7f4;
+}
+.card.t-qunqing{
+  --bg:#eef3fa;--ink2:#1f2d47;--sub2:#7d8ba3;--acc2:#3a5da8;
+  --line2:#d2dcea;--codebg:#e2e9f4;--quotebg:rgba(58,93,168,.06);
+  --markbg:rgba(58,93,168,.14);--photobg:#f8fafd;
+}
+.card.t-songyan{
+  --bg:#161f1a;--ink2:#dde8de;--sub2:#7c8d81;--acc2:#6fae8f;
+  --line2:#2b392f;--codebg:#1d2822;--quotebg:rgba(111,174,143,.07);
+  --markbg:rgba(111,174,143,.16);--photobg:#1a241e;
+  border-color:rgba(255,255,255,.08);
+}
+.card.t-hupo{
+  --bg:#fbf1dc;--ink2:#46311a;--sub2:#a29070;--acc2:#c07d15;
+  --line2:#e6d6b4;--codebg:#f2e4c6;--quotebg:rgba(192,125,21,.07);
+  --markbg:rgba(192,125,21,.16);--photobg:#fdf8ec;
+}
+.card h1,.card h2,.card h3,.pg,.wm{font-family:'Noto Serif SC','Songti SC','SimSun',serif}
+
+/* 正文区：严格锁定在页眉之下、页脚之上的内容带内 */
+.card-content{position:relative;z-index:1;padding:150px 90px 130px;width:100%}
+.card .card-content{height:100%;overflow:hidden;clip-path:inset(150px 0 130px 0)}
+.card-content > *:first-child{margin-top:0}
+.card-content > *:last-child{margin-bottom:0}
+
+.card p{margin:0 0 26px;text-align:justify}
+.card h1{font-size:44px;font-weight:900;line-height:1.5;margin:6px 0 34px;position:relative;padding-bottom:26px;letter-spacing:.04em}
+.card h1::after{content:'';position:absolute;left:2px;bottom:0;width:64px;height:5px;background:var(--acc2)}
+.card h1.lead{font-size:60px}
+.card h2{font-size:32px;font-weight:700;margin:46px 0 24px;display:flex;align-items:center;gap:14px;letter-spacing:.03em}
+.card h2 .hbar{flex:0 0 auto;width:5px;height:30px;background:var(--acc2);border-radius:2px}
+.card h3{font-size:26px;font-weight:700;margin:36px 0 18px;display:flex;align-items:center;gap:12px}
+.card h3 .hdash{flex:0 0 auto;width:22px;height:3px;background:var(--acc2)}
+.card strong{font-weight:700}
+.card mark{background:var(--markbg);color:inherit;padding:1px 6px;border-radius:4px}
+.card .lnk{color:var(--acc2);border-bottom:1px solid var(--acc2)}
+.card .ic{font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:.86em;background:var(--codebg);padding:2px 9px;border-radius:5px}
+.card .iimg{max-width:100%;max-height:380px;border-radius:6px;margin:4px 0;display:inline-block;object-fit:cover}
+
+.card blockquote{
+  margin:6px 0 30px;padding:22px 26px;border-left:4px solid var(--acc2);
+  background:var(--quotebg);border-radius:0 10px 10px 0;font-size:.96em;
+}
+.card pre.cb{
+  position:relative;margin:8px 0 30px;background:var(--codebg);
+  border:1px solid var(--line2);border-left:4px solid var(--acc2);border-radius:9px;
+  padding:34px 26px 24px;font-size:19px;line-height:1.75;
+  font-family:ui-monospace,Consolas,'Courier New',monospace;
+  white-space:pre-wrap;overflow-wrap:break-word;
+}
+.card pre.cb .lang, .card pre.cb .cont{
+  position:absolute;top:12px;right:16px;font-size:13px;color:var(--sub2);letter-spacing:.14em;
+}
+
+/* 列表：一级圆点 / 二级小方块 / 三级空心圆圈 */
+.card ul,.card ol{list-style:none;margin:4px 0 28px;padding:0}
+.card li{position:relative;padding-left:36px;margin-bottom:13px}
+.card ul > li:not(.task)::before{
+  content:'';position:absolute;left:9px;top:.76em;width:10px;height:10px;
+  border-radius:50%;background:var(--acc2);
+}
+.card ul > li.lv2:not(.task)::before{
+  left:12px;top:.8em;width:8px;height:8px;border-radius:1.5px;
+}
+.card ul > li.lv3:not(.task)::before{
+  left:11px;top:.78em;width:9px;height:9px;border-radius:50%;
+  background:transparent;border:2px solid var(--acc2);
+}
+.card li.lv2{margin-left:48px}
+.card li.lv3{margin-left:92px}
+.card .onum{position:absolute;left:2px;top:1px;color:var(--acc2);font-family:'Noto Serif SC',serif;font-weight:700;font-size:.9em}
+.card .chk{
+  position:absolute;left:2px;top:.36em;width:24px;height:24px;border:2px solid var(--acc2);
+  border-radius:6px;font-size:16px;line-height:20px;text-align:center;color:var(--acc2);
+}
+
+/* 表格：列间竖线 */
+.card table{border-collapse:collapse;font-size:21px;width:max-content;max-width:100%;margin:6px 0 30px}
+.card th{border-top:3px solid var(--acc2);border-bottom:1px solid var(--line2);padding:14px 20px;text-align:left;font-weight:700}
+.card td{border-bottom:1px solid var(--line2);padding:13px 20px}
+.card th + th,.card td + td{border-left:1px solid var(--line2)}
+.card .tsc table{max-width:none}
+.card .twrap{display:flex;justify-content:center;margin-bottom:30px}
+.card .tsc{width:max-content;transform-origin:top center}
+.card .hrd{display:flex;align-items:center;gap:14px;margin:36px 0}
+.card .hrd i{display:block;height:1px;background:var(--line2);flex:1}
+.card .hrd b{display:block;width:9px;height:9px;background:var(--acc2);transform:rotate(45deg)}
+
+.card figure.imgf{margin:10px auto 32px;padding:12px;background:var(--photobg);border:1px solid var(--line2)}
+.card figure.imgf img{display:block;width:100%;height:auto}
+.card figcaption{padding:13px 6px 3px;text-align:center;font-size:19px;color:var(--sub2);letter-spacing:.05em}
+.card .missb{
+  height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  border:1.5px dashed var(--line2);border-radius:9px;color:var(--sub2);font-size:19px;
+}
+.card .missb em{font-style:normal;font-size:15px;opacity:.75}
+
+/* 署名水印层：仅覆盖正文区域（页眉之下、页脚之上），倾斜平铺 */
+.card .wmlayer{
+  position:absolute;z-index:3;pointer-events:none;
+  top:150px;bottom:130px;left:0;right:0;overflow:hidden;
+}
+.card .wmgrid{
+  position:absolute;left:50%;top:50%;
+  width:1620px;height:1920px;             /* 超出正文区尺寸，保证旋转后四角覆盖 */
+  margin:-960px 0 0 -810px;
+  transform:rotate(-22deg);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.card .wmrow{display:flex;justify-content:space-between;padding:0 30px}
+.card .wmrow.odd{padding:0 30px 0 250px}  /* 奇偶行错位，覆盖更均匀 */
+.card .wmtxt{
+  font-size:29px;letter-spacing:.16em;color:var(--ink2);
+  opacity:.08;white-space:nowrap;
+}
+
+/* 页眉：固定高度，标题支持 1~2 行（行数由开关控制），位置恒定不随标题长短变化 */
+.card .chd{
+  position:absolute;z-index:2;top:50px;left:90px;right:90px;height:51px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--line2);
+}
+.card .chl{
+  display:flex;align-items:center;gap:12px;flex:0 1 auto;min-width:0;
+  font-size:19px;letter-spacing:.18em;font-weight:600;
+}
+.card .chlt{
+  flex:0 1 auto;min-width:0;overflow:hidden;
+  max-height:50px;line-height:1.3;word-break:break-all;
+}
+.card .chlt.l1{white-space:nowrap;text-overflow:ellipsis;max-height:26px}
+.card .cdot{flex:0 0 auto;width:11px;height:11px;background:var(--acc2);border-radius:2px;transform:rotate(45deg)}
+.card .chr{flex:0 0 auto;font-size:13px;letter-spacing:.24em;color:var(--sub2);white-space:nowrap;padding-left:20px}
+
+/* 页脚 / 水印页码 */
+.card .cft{
+  position:absolute;z-index:2;bottom:44px;left:90px;right:90px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  font-size:15px;color:var(--sub2);
+}
+.card .fby{justify-self:start;letter-spacing:.06em}
+.card .fpg{display:flex;align-items:center;gap:18px}
+.card .fl{width:52px;height:1px;background:var(--line2);display:block}
+.card .pg{font-size:21px;color:var(--ink2);letter-spacing:.05em}
+.card .pg em{font-style:normal;color:var(--sub2);font-size:18px}
+.card .wm{
+  position:absolute;z-index:0;right:20px;bottom:-34px;font-size:230px;font-weight:900;
+  line-height:1;letter-spacing:-6px;color:var(--ink2);opacity:.05;pointer-events:none;
+}
+
+/* ============ 测量容器：与真实卡片完全同构 ============ */
+#measure{position:fixed;left:-9999px;top:0;width:1080px;visibility:hidden;pointer-events:none;z-index:-1}
+#measure .card-content{padding:0 90px;height:auto;overflow:visible;clip-path:none}
+
+/* ============ 拖拽遮罩 / Toast / 放大预览 ============ */
+.dropmask{
+  position:fixed;inset:0;background:rgba(28,23,15,.82);z-index:80;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+}
+.dropmask.show{display:flex}
+.dbox{
+  border:2px dashed rgba(246,241,228,.6);border-radius:18px;color:#f6f1e4;
+  padding:60px 90px;font-family:'Noto Serif SC',serif;font-size:22px;letter-spacing:.2em;
+}
+.toastwrap{position:fixed;right:22px;bottom:22px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toast{
+  background:#241f15;color:#f5efe2;padding:12px 18px;border-radius:10px;
+  font-size:13.5px;box-shadow:0 10px 26px rgba(0,0,0,.28);
+  border-left:3px solid var(--acc);animation:tin .25s;max-width:340px;
+}
+.toast.err{border-left-color:#8f1d1d}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+
+.lightbox{
+  position:fixed;inset:0;background:rgba(24,19,12,.9);backdrop-filter:blur(10px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:100;
+}
+.lightbox.open{display:flex}
+.lbwrap{position:relative;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.lbwrap .card{position:absolute;left:0;top:0}
+.lbbar{display:flex;gap:12px;align-items:center}
+.lbbar button{
+  background:transparent;border:1px solid rgba(246,241,228,.4);color:#f6f1e4;
+  border-radius:8px;padding:8px 18px;font-size:13px;cursor:pointer;letter-spacing:.06em;transition:.15s;
+}
+.lbbar button:hover{border-color:#f6f1e4}
+.lbbar button.pri{background:var(--acc);border-color:var(--acc)}
+.lbbar #lbIdx{color:#d8d0be;font-size:13px;letter-spacing:.1em;min-width:64px;text-align:center}
+
+/* ============ 移动端适配 ============ */
+@media (max-width:960px){
+  body{overflow:auto}
+  main{flex-direction:column;height:auto;min-height:100dvh;padding:10px;gap:12px}
+  .editor{width:100%;height:38vh;min-height:250px}
+  #mdInput{font-size:16px}                 /* ≥16px 防止 iOS 聚焦时页面自动放大 */
+  .preview{height:auto;min-height:0}
+  .controls{gap:12px 18px;padding:12px 14px}
+  .filmstrip{
+    min-height:0;padding:10px 14px 20px;
+    scroll-snap-type:x proximity;          /* 横向滑动逐页吸附 */
+  }
+  .cell{scroll-snap-align:center}
+  .empty{padding:40px 24px}
+  .toastwrap{left:12px;right:12px;bottom:12px}
+  .toast{max-width:none}
+}
+@media (max-width:600px){
+  .topbar{height:54px;padding:0 12px}
+  .brand{gap:9px}
+  .seal{width:30px;height:30px;font-size:16px}
+  .bt b{font-size:17px}
+  .bt span{display:none}                   /* 小屏隐藏副标题 */
+  .primary{padding:8px 16px;font-size:13px;letter-spacing:.1em}
+  .ehead{flex-wrap:wrap;gap:6px}
+  .ebtns > button, .ebtns .savewrap > button{padding:5px 9px;font-size:12px}
+  .editor{height:34vh;min-height:210px}
+  .controls input[type=text]{width:130px}
+  #inpLabel{width:min(208px,74vw)}
+  .dbox{padding:36px 28px;font-size:16px}
+  .lbbar{flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+  .lbbar button{padding:7px 12px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="seal">拾</span>
+    <div class="bt"><b>拾页</b><span>Markdown 转多页图卡 · 小红书 / 抖音尺寸</span></div>
+  </div>
+  <button id="btnExport" class="primary">导出图片</button>
+</header>
+
+<main>
+  <section class="editor">
+    <div class="ehead">
+      <span class="etitle">原稿 <i>DRAFT</i></span>
+      <div class="ebtns">
+        <button id="btnOpen">打开文件</button>
+        <span class="savewrap">
+          <button id="btnSave">保存</button>
+          <div class="savemenu" id="saveMenu">
+            <button data-ext="md">保存为 .md 文件</button>
+            <button data-ext="txt">保存为 .txt 文件</button>
+          </div>
+        </span>
+        <button id="btnSample">示例</button>
+        <button id="btnClear">清空</button>
+      </div>
+    </div>
+    <textarea id="mdInput" spellcheck="false" placeholder="在此粘贴或撰写 Markdown…"></textarea>
+    <div class="efoot">
+      <span id="stat"></span>
+      <span class="hint">支持 # 标题 · **加粗** · ==高亮== · 列表 · 引用 · 代码块 · 表格 · 图片</span>
+    </div>
+  </section>
+
+  <section class="preview">
+    <div class="controls">
+      <div class="cg"><span class="cgl">比例</span>
+        <div class="seg" id="segRatio">
+          <button data-v="3:4" class="on">3 : 4</button><button data-v="3:5">3 : 5</button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">导出清晰度</span>
+        <div class="seg" id="segScale">
+          <button data-v="1" title="宽 1080，文件最小">标准</button>
+          <button data-v="2" class="on" title="宽 2160，放大后文字依然清晰">高清</button>
+          <button data-v="3" title="宽 3240，文件最大">超清</button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">正文字体</span>
+        <div class="seg" id="segFont">
+          <button data-v="ser" class="on">宋</button><button data-v="kai">楷</button><button data-v="san">黑</button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">主题</span>
+        <div class="swatches" id="swThemes">
+          <button class="sw on" data-t="xuanzhi" title="宣纸" style="--s1:#f8f3e8;--s2:#b5432e"></button>
+          <button class="sw" data-t="moye" title="墨夜" style="--s1:#181b20;--s2:#d9a441"></button>
+          <button class="sw" data-t="qingci" title="青瓷" style="--s1:#edf1ea;--s2:#2f6f5c"></button>
+          <button class="sw" data-t="mika" title="米咖" style="--s1:#f1e9db;--s2:#a06a3f"></button>
+          <button class="sw" data-t="yanzhi" title="胭脂" style="--s1:#faf0ec;--s2:#b23a55"></button>
+          <button class="sw" data-t="qunqing" title="群青" style="--s1:#eef3fa;--s2:#3a5da8"></button>
+          <button class="sw" data-t="songyan" title="松烟" style="--s1:#161f1a;--s2:#6fae8f"></button>
+          <button class="sw" data-t="hupo" title="琥珀" style="--s1:#fbf1dc;--s2:#c07d15"></button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">强调色</span>
+        <div class="dots" id="accDots">
+          <button class="dt" data-c="#b5432e" style="--c:#b5432e"></button>
+          <button class="dt" data-c="#c9862b" style="--c:#c9862b"></button>
+          <button class="dt" data-c="#2f6f5c" style="--c:#2f6f5c"></button>
+          <button class="dt" data-c="#34547c" style="--c:#34547c"></button>
+          <button class="dt" data-c="#8c2f4f" style="--c:#8c2f4f"></button>
+          <label class="dt custom" id="accCustom" title="自定义颜色"><input type="color" id="accPick" value="#b5432e"><span>＋</span></label>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">页眉标签</span>
+        <input type="text" id="inpLabel" placeholder="默认取首行标题（最多56字）" maxlength="56">
+      </div>
+      <div class="cg"><span class="cgl">页眉行数</span>
+        <div class="seg" id="segHLines">
+          <button data-v="1">1 行</button><button data-v="2" class="on">2 行</button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">署名</span>
+        <div class="signrow">
+          <input type="text" id="inpBy" placeholder="@你的名字" maxlength="16">
+          <div class="seg segsign" id="segSign">
+            <button data-v="footer" class="on" title="署名显示在页脚">页脚</button>
+            <button data-v="watermark" title="署名以倾斜水印平铺在正文">水印</button>
+          </div>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">页码</span>
+        <label class="switch"><input type="checkbox" id="chkPage" checked><i></i><span>显示 X/Y</span></label>
+      </div>
+      <div class="cg"><span class="cgl">刊头字样</span>
+        <label class="switch"><input type="checkbox" id="chkBrand" checked><i></i><span>显示 SHIYE·拾页排印</span></label>
+      </div>
+    </div>
+    <div class="filmstrip" id="filmstrip"></div>
+  </section>
+</main>
+
+<input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
+<div class="dropmask" id="dropmask"><div class="dbox">松开鼠标，导入 Markdown / TXT 文件</div></div>
+<div class="lightbox" id="lightbox">
+  <div class="lbwrap" id="lbStage"></div>
+  <div class="lbbar">
+    <button id="lbPrev">← 上一页</button>
+    <span id="lbIdx"></span>
+    <button id="lbNext">下一页 →</button>
+    <button id="lbDown" class="pri">下载此页</button>
+    <button id="lbClose">关闭</button>
+  </div>
+</div>
+<div class="toastwrap" id="toastWrap"></div>
+<div id="measure" class="card t-xuanzhi" aria-hidden="true"><div class="card-content" id="measureInner"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+'use strict';
+/* ================= 常量与状态 ================= */
+const CARD_W = 1080;
+const CARD_H = { '3:4': 1440, '3:5': 1800 };
+const PAD_T = 150, PAD_B = 130, PAD_X = 90;
+const CONTENT_W = CARD_W - 2 - PAD_X * 2;
+const ORPHAN = 200;
+const THEMES = {
+  xuanzhi:{name:'宣纸', acc:'#b5432e'},
+  moye:   {name:'墨夜', acc:'#d9a441'},
+  qingci: {name:'青瓷', acc:'#2f6f5c'},
+  mika:   {name:'米咖', acc:'#a06a3f'},
+  yanzhi: {name:'胭脂', acc:'#b23a55'},
+  qunqing:{name:'群青', acc:'#3a5da8'},
+  songyan:{name:'松烟', acc:'#6fae8f'},
+  hupo:   {name:'琥珀', acc:'#c07d15'}
+};
+const BODY_FAM = { ser:'"Noto Serif SC"', kai:'"LXGW WenKai"', san:'"Noto Sans SC"' };
+const SPLITTABLE = new Set(['p','quote','list','code']);
+const state = {
+  ratio:'3:4', theme:'xuanzhi', acc:null, bodyFont:'ser', showPage:true, showBrand:true,
+  headerLines:2, signFooter:true, signWatermark:false, exportScale:2,
+  label:'', by:'', pages:[], firstH1:'', k:0.28, budget:1158
+};
+const imgCache = Object.create(null);
+const $ = id => document.getElementById(id);
+const ta = $('mdInput'), measureInner = $('measureInner'), filmstrip = $('filmstrip');
+let rebuildRev = 0, lbIdx = 0, dragDepth = 0;
+
+const cardH = () => CARD_H[state.ratio];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const rgba = (hex,a) => { const n = parseInt(hex.slice(1),16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function toast(msg, type){
+  const d = document.createElement('div');
+  d.className = 'toast' + (type==='err' ? ' err' : '');
+  d.textContent = msg; $('toastWrap').appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0';
+    setTimeout(()=>d.remove(), 320); }, 2800);
+}
+
+/* ================= 字体分片预载（保证用字统一） ================= */
+async function ensureFonts(){
+  if(!document.fonts || !document.fonts.load) return;
+  const extra = (state.label || '') + (state.by || '');
+  const uniq = [...new Set((ta.value + extra).replace(/\s/g,'') + '0123456789/X·.第页共')].join('');
+  const specs = [
+    '400 24px "Noto Serif SC"',
+    '700 32px "Noto Serif SC"',
+    '900 44px "Noto Serif SC"',
+    '400 24px ' + BODY_FAM[state.bodyFont],
+    '700 24px ' + BODY_FAM[state.bodyFont]
+  ];
+  try{
+    await Promise.all(specs.map(sp => document.fonts.load(sp, uniq)));
+  }catch(e){ /* 单片失败容忍回退 */ }
+}
+
+/* ================= 本地图片路径解析（静默支持） ================= */
+function resolveSrc(u){
+  if(/^(data:|blob:|https?:|file:)/i.test(u)) return u;
+  if(location.protocol === 'file:'){
+    const m = u.match(/^([A-Za-z]):[\\/](.*)$/);
+    if(m) return 'file:///' + m[1] + ':/' + m[2].replace(/\\/g,'/');
+    if(u.startsWith('/')) return 'file://' + u;
+  }
+  return u;
+}
+
+/* ================= 行内 Markdown 渲染 ================= */
+function inline(text){
+  const stash = [];
+  const keep = html => { stash.push(html); return '\u0000' + (stash.length-1) + '\u0000'; };
+  let s = text;
+  s = s.replace(/`([^`\n]+)`/g, (m,c)=> keep('<span class="ic">' + esc(c) + '</span>'));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (m,alt,url)=>{
+    const ru = resolveSrc(url);
+    const co = /^https?:/i.test(ru) ? ' crossorigin="anonymous"' : '';
+    const d = imgCache[url];
+    const ar = d ? ` style="aspect-ratio:${d.w}/${d.h}"` : ' style="min-height:120px"';
+    return keep(`<img class="iimg" src="${esc(ru)}" alt="${esc(alt)}"${co}${ar}>`);
+  });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,
+    (m,t)=> keep('<span class="lnk">' + esc(t) + '</span>'));
+  s = esc(s);
+  s = s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  s = s.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  s = s.replace(/~~(.+?)~~/g,'<del>$1</del>');
+  s = s.replace(/==(.+?)==/g,'<mark>$1</mark>');
+  s = s.replace(/\n/g,'<br>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (m,i)=> stash[+i]);
+  return s;
+}
+
+/* ================= 块级 Markdown 解析 ================= */
+function parseBlocks(src){
+  const lines = src.replace(/\r\n?/g,'\n').split('\n');
+  const blocks = []; let i = 0;
+  const isListStart = l => /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/.test(l);
+  while(i < lines.length){
+    const line = lines[i];
+    if(/^\s*$/.test(line)){ i++; continue; }
+    let m = line.match(/^ {0,3}(```+|~~~+)\s*(\S*)/);
+    if(m){
+      const fence = m[1][0], lang = m[2] || '', buf = []; i++;
+      const closeRe = new RegExp('^ {0,3}' + (fence==='`' ? '```' : '~~~'));
+      while(i < lines.length && !closeRe.test(lines[i])){ buf.push(lines[i]); i++; }
+      i++;
+      blocks.push({type:'code', lang, code: buf.join('\n')}); continue;
+    }
+    m = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if(m){ blocks.push({type:'h' + Math.min(m[1].length,3), text:m[2]}); i++; continue; }
+    if(/^ {0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)){ blocks.push({type:'hr'}); i++; continue; }
+    if(/^ {0,3}>/.test(line)){
+      const buf = [];
+      while(i < lines.length && /^ {0,3}>/.test(lines[i])){
+        buf.push(lines[i].replace(/^ {0,3}>\s?/,'')); i++;
+      }
+      blocks.push({type:'quote', text: buf.join('\n')}); continue;
+    }
+    if(/\|/.test(line) && i+1 < lines.length &&
+       /^ {0,3}\|?[\s:|-]+\|?[\s:|-]*$/.test(lines[i+1]) && /-/.test(lines[i+1])){
+      const parseRow = r => r.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim());
+      const head = parseRow(line); i += 2;
+      const rows = [];
+      while(i < lines.length && /\|/.test(lines[i]) && !/^\s*$/.test(lines[i])){
+        rows.push(parseRow(lines[i])); i++;
+      }
+      blocks.push({type:'table', head, rows}); continue;
+    }
+    m = line.match(/^ {0,3}!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*$/);
+    if(m){ blocks.push({type:'img', alt:m[1], url:m[2]}); i++; continue; }
+    m = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+    if(m){
+      const items = []; let start = 1;
+      if(/\d/.test(m[2][0])) start = parseInt(m[2],10) || 1;
+      while(i < lines.length){
+        const mm = lines[i].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+        if(mm){
+          const it = { indent: mm[1].length, ordered:/\d/.test(mm[2][0]), text: mm[3], task:null };
+          const t = it.text.match(/^\[([ xX])\]\s+(.*)$/);
+          if(t){ it.task = t[1] !== ' '; it.text = t[2]; }
+          items.push(it); i++;
+          while(i < lines.length && !/^\s*$/.test(lines[i]) &&
+                !isListStart(lines[i]) && /^\s{2,}/.test(lines[i])){
+            items[items.length-1].text += '\n' + lines[i].trim(); i++;
+          }
+        } else if(!/^\s*$/.test(lines[i]) && /^\s{2,}/.test(lines[i]) && items.length){
+          items[items.length-1].text += '\n' + lines[i].trim(); i++;
+        } else break;
+      }
+      blocks.push({type:'list', items, start}); continue;
+    }
+    const buf = [line]; i++;
+    while(i < lines.length){
+      const l = lines[i];
+      if(/^\s*$/.test(l)) break;
+      if(/^ {0,3}(#{1,6}\s|```|~~~|>)/.test(l)) break;
+      if(isListStart(l)) break;
+      if(/^ {0,3}((\*\s*){3,}|(-\s*){3,})$/.test(l)) break;
+      if(/^ {0,3}!\[[^\]]*\]\([^)\s]+\)\s*$/.test(l)) break;
+      if(/\|/.test(l) && i+1 < lines.length &&
+         /^ {0,3}\|?[\s:|-]+\|?[\s:|-]*$/.test(lines[i+1]) && /-/.test(lines[i+1])) break;
+      buf.push(l); i++;
+    }
+    blocks.push({type:'p', text: buf.join('\n')});
+  }
+  return blocks;
+}
+
+/* ================= 图片预载 ================= */
+function collectUrls(blocks){
+  const set = new Set();
+  const scan = t => {
+    const m = t.match(/!\[[^\]]*\]\(([^)\s]+)/g);
+    if(m) m.forEach(x => set.add(x.replace(/^!\[[^\]]*\]\(/,'')));
+  };
+  blocks.forEach(b=>{
+    if(b.type==='img') set.add(b.url);
+    if(b.type==='p'||b.type==='quote') scan(b.text);
+    if(b.type==='list') b.items.forEach(it=>scan(it.text));
+  });
+  return [...set];
+}
+function preloadImages(urls){
+  const jobs = urls.filter(u => !(u in imgCache)).map(u => new Promise(res=>{
+    const im = new Image();
+    const src = resolveSrc(u);
+    if(/^https?:/i.test(src)) im.crossOrigin = 'anonymous';
+    const to = setTimeout(()=>{ imgCache[u] = null; res(); }, 6000);
+    im.onload  = ()=>{ clearTimeout(to); imgCache[u] = {w:im.naturalWidth, h:im.naturalHeight}; res(); };
+    im.onerror = ()=>{ clearTimeout(to); imgCache[u] = null; res(); };
+    im.src = src;
+  }));
+  return Promise.all(jobs);
+}
+
+/* ================= 块渲染为 HTML ================= */
+function listHTML(b){
+  const ordered = b.ordered, start = b.start || 1;
+  let out = ordered ? '<ol>' : '<ul>';
+  b.items.forEach((it,k)=>{
+    const lvl = it.indent >= 4 ? 'lv3' : (it.indent >= 2 ? 'lv2' : '');
+    const cls = [it.task !== null ? 'task' : '', lvl].filter(Boolean).join(' ');
+    const ca = cls ? ` class="${cls}"` : '';
+    const body = inline(it.text);
+    if(it.task !== null){
+      out += `<li${ca}><span class="chk">${it.task?'✓':''}</span><span>${body}</span></li>`;
+    } else if(ordered){
+      out += `<li${ca}><span class="onum">${start+k}.</span><span>${body}</span></li>`;
+    } else {
+      out += `<li${ca}><span>${body}</span></li>`;
+    }
+  });
+  return out + (ordered ? '</ol>' : '</ul>');
+}
+function tableHTML(b){
+  let h = '<thead><tr>' + b.head.map(c=>'<th>'+inline(c)+'</th>').join('') + '</tr></thead><tbody>';
+  h += b.rows.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('');
+  return h + '</tbody>';
+}
+function blockToHTML(b){
+  switch(b.type){
+    case 'h1': return '<h1' + (b._lead ? ' class="lead"' : '') + '>' + inline(b.text) + '</h1>';
+    case 'h2': return '<h2><i class="hbar"></i><span>' + inline(b.text) + '</span></h2>';
+    case 'h3': return '<h3><i class="hdash"></i><span>' + inline(b.text) + '</span></h3>';
+    case 'p':  return '<p>' + inline(b.text) + '</p>';
+    case 'quote': return '<blockquote>' + inline(b.text) + '</blockquote>';
+    case 'hr': return '<div class="hrd"><i></i><b></b><i></i></div>';
+    case 'list': return listHTML(b);
+    case 'table': {
+      const inner = '<table>' + tableHTML(b) + '</table>';
+      if(b._scale) return `<div class="twrap" style="height:${b._scale.h}px"><div class="tsc" style="transform:scale(${b._scale.s})">${inner}</div></div>`;
+      return `<div class="twrap"><div class="tsc">${inner}</div></div>`;
+    }
+    case 'code': {
+      const tag = b.cont ? '<span class="cont">· 续 ·</span>'
+                         : (b.lang ? `<span class="lang">${esc(b.lang)}</span>` : '');
+      return `<pre class="cb">${tag}<code>${esc(b.code)}</code></pre>`;
+    }
+    case 'img': {
+      if(b._miss){
+        const alt = esc(b.alt) || '图片';
+        return `<figure class="imgf"><div class="missb"><span>『 ${alt} 』</span><em>图片未能加载 · 请检查引用路径是否正确</em></div></figure>`;
+      }
+      const fixed = b._w < CONTENT_W - 40 ? ` style="width:${b._w}px"` : '';
+      const ru = resolveSrc(b.url);
+      const co = /^https?:/i.test(ru) ? ' crossorigin="anonymous"' : '';
+      const cap = b.alt ? `<figcaption>${esc(b.alt)}</figcaption>` : '';
+      return `<figure class="imgf"${fixed}><img src="${esc(ru)}" alt="${esc(b.alt)}"${co} style="height:${b._h2}px">${cap}</figure>`;
+    }
+  }
+  return '';
+}
+
+/* ================= 测量 ================= */
+function syncMeasureFont(){ measureInner.className = 'card-content ' + state.bodyFont; }
+function measureSeq(blocks, ...extra){
+  const all = extra.length ? blocks.concat(extra) : blocks;
+  measureInner.innerHTML = all.map(blockToHTML).join('');
+  return measureInner.offsetHeight;
+}
+function measureBlock(b){
+  measureInner.innerHTML = blockToHTML(b);
+  return measureInner.offsetHeight;
+}
+function measureText(t){
+  measureInner.innerHTML = '<p>' + inline(t) + '</p>';
+  return measureInner.offsetHeight;
+}
+function measureQuote(t){
+  measureInner.innerHTML = '<blockquote>' + inline(t) + '</blockquote>';
+  return measureInner.offsetHeight;
+}
+
+/* ================= 几何预处理 ================= */
+function normalizeBlocks(blocks){
+  const imgMax = Math.min(760, state.budget - 220);
+  blocks.forEach(b=>{
+    if(b.type === 'img'){
+      const d = imgCache[b.url];
+      if(d && d.w){
+        let w = CONTENT_W, h = Math.round(w * d.h / d.w);
+        if(h > imgMax){ h = imgMax; w = Math.round(h * d.w / d.h); }
+        b._w = w; b._h2 = h; b._miss = false;
+      } else b._miss = true;
+    }
+    if(b.type === 'table'){
+      measureInner.innerHTML = '<div class="tsc">' + blockToHTML({type:'table', head:b.head, rows:b.rows}) + '</div>';
+      const el = measureInner.firstChild;
+      const h = el.offsetHeight, w = el.offsetWidth;
+      const s = Math.min(1, (CONTENT_W - 4) / w, (state.budget - 80) / h);
+      if(s < 1) b._scale = { h: Math.round(h * s), s: Math.round(s * 1000) / 1000 };
+    }
+  });
+}
+
+/* ================= 文本拆分（句子级 + 字符二分兜底） ================= */
+function segmentText(t){
+  const out = [];
+  t.split('\n').forEach((line, idx)=>{
+    if(idx > 0) out.push('\n');
+    if(!line) return;
+    const m = line.match(/[^。！？!?；;…]+[。！？!?；;…]+|[^。！？!?；;…]+$/g);
+    if(m) m.forEach(s=>out.push(s));
+  });
+  return out.length ? out : [t];
+}
+function balanceCut(s, cut){
+  ['**','`','==','~~'].forEach(mk=>{
+    const seg = s.slice(0,cut); let idx = 0, count = 0, last = -1;
+    while((idx = seg.indexOf(mk, idx)) !== -1){ count++; last = idx; idx += mk.length; }
+    if(count % 2 === 1) cut = last;
+  });
+  const seg = s.slice(0,cut), open = seg.lastIndexOf('[');
+  if(open > -1){
+    const close = seg.indexOf(']', open);
+    if(close === -1 || seg.indexOf(')', close) === -1) cut = open;
+  }
+  return Math.max(cut, 1);
+}
+function splitText(text, budget){
+  const units = segmentText(text);
+  const out = []; let cur = '';
+  for(let ui = 0; ui < units.length; ui++){
+    const u = units[ui];
+    if(!cur.trim() && u === '\n') continue;
+    if(measureText(cur + u) <= budget){ cur += u; continue; }
+    if(cur.trim()){ out.push(cur.replace(/\n+$/,'')); cur = ''; ui--; continue; }
+    if(u === '\n') continue;
+    if(measureText(u) <= budget){ out.push(u); cur = ''; continue; }
+    let lo = 1, hi = u.length, best = 0;
+    while(lo <= hi){
+      const mid = (lo + hi) >> 1;
+      if(measureText(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if(!best) return null;
+    const cut = Math.max(balanceCut(u, best), 1);
+    out.push(u.slice(0, cut));
+    units[ui] = u.slice(cut);
+    ui--;
+  }
+  if(cur.trim()) out.push(cur.replace(/\n+$/,''));
+  return out;
+}
+
+/* ================= 引用拆分（整页场景，含末片保护） ================= */
+function recutQuote(text, budget, minH){
+  const n = text.length;
+  if(n < 8) return Math.max(1, n >> 1);
+  let lo = 1, hi = n - 1, kLow = n - 1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(measureQuote(text.slice(mid)) <= budget){ kLow = mid; hi = mid - 1; }
+    else lo = mid + 1;
+  }
+  let kA = kLow; lo = kLow; hi = n - 1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(measureQuote(text.slice(0, mid)) <= budget){ kA = mid; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  let kB = kLow; lo = kLow; hi = kA;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(measureQuote(text.slice(mid)) >= minH){ kB = mid; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  let k = Math.min(kA, kB);
+  const kb = balanceCut(text, k);
+  if(kb >= 1 && kb < n && measureQuote(text.slice(0, kb)) <= budget &&
+     measureQuote(text.slice(kb)) <= budget) k = kb;
+  return Math.max(1, Math.min(k, n - 1));
+}
+function splitQuote(b, budget){
+  if(measureQuote(b.text) <= budget) return null;
+  const units = [];
+  b.text.split('\n').forEach((line, li)=>{
+    if(li > 0) units.push('\n');
+    if(!line) return;
+    const m = line.match(/[^。！？!?；;…]+[。！？!?；;…]+|[^。！？!?；;…]+$/g);
+    (m || [line]).forEach(s => units.push(s));
+  });
+  const pieces = []; let cur = '';
+  const pushCur = ()=>{
+    const st = cur.replace(/\n+$/,'');
+    pieces.push({t: st, tail: cur.slice(st.length)});
+    cur = '';
+  };
+  for(let i = 0; i < units.length; i++){
+    const u = units[i];
+    if(!cur.trim() && u === '\n') continue;
+    if(measureQuote(cur + u) <= budget){ cur += u; continue; }
+    if(cur.trim()){ pushCur(); i--; continue; }
+    if(u === '\n') continue;
+    if(measureQuote(u) <= budget){ cur = u; continue; }
+    let lo = 1, hi = u.length, best = 0;
+    while(lo <= hi){
+      const mid = (lo + hi) >> 1;
+      if(measureQuote(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if(best < 4) return null;
+    const cut = Math.max(balanceCut(u, best), 1);
+    pieces.push({t: u.slice(0, cut), tail: ''});
+    units[i] = u.slice(cut);
+    i--;
+  }
+  if(cur.trim()) pushCur();
+  const MIN_QPIECE = 300;
+  if(pieces.length >= 2){
+    const last = pieces[pieces.length-1];
+    if(measureQuote(last.t) < MIN_QPIECE){
+      const prev = pieces[pieces.length-2];
+      const merged = prev.t + prev.tail + last.t;
+      if(measureQuote(merged) <= budget){
+        pieces.splice(pieces.length-2, 2, {t: merged, tail: ''});
+      } else {
+        const k = recutQuote(merged, budget, MIN_QPIECE);
+        pieces.splice(pieces.length-2, 2,
+          {t: merged.slice(0, k), tail: ''}, {t: merged.slice(k), tail: ''});
+      }
+    }
+  }
+  return pieces.length > 1 ? pieces.map(p => ({type:'quote', text: p.t})) : null;
+}
+
+/* ================= 页尾回填：只切"一片填页尾 + 其余整体续后" ================= */
+function fillHead(text, budget, measureFn){
+  const units = segmentText(text);
+  let cur = '', curHas = false;
+  for(let i = 0; i < units.length; i++){
+    const u = units[i];
+    if(!curHas && u === '\n') continue;
+    if(measureFn(cur + u) <= budget){ cur += u; if(u.trim()) curHas = true; continue; }
+    if(curHas) return { head: cur.replace(/\n+$/,''), rest: units.slice(i).join('') };
+    if(u === '\n') continue;
+    let lo = 1, hi = u.length, best = 0;
+    while(lo <= hi){
+      const mid = (lo + hi) >> 1;
+      if(measureFn(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if(best < 4) return null;
+    const cut = Math.max(balanceCut(u, best), 1);
+    return { head: u.slice(0, cut), rest: u.slice(cut) + units.slice(i + 1).join('') };
+  }
+  return null;
+}
+function trySplitHead(b, budget){
+  if(b.type === 'p'){
+    const r = fillHead(b.text, budget, measureText);
+    if(!r || !r.rest.trim()) return null;
+    return [{type:'p', text:r.head}, {type:'p', text:r.rest}];
+  }
+  if(b.type === 'list'){
+    const items = b.items, start = b.start || 1;
+    const mk = (arr, s0) => ({type:'list', ordered:b.ordered, items:arr, start:s0});
+    let used = 0;
+    for(let i = 0; i < items.length; i++){
+      if(measureBlock(mk(items.slice(0, i + 1), start)) <= budget){ used = i + 1; continue; }
+      break;
+    }
+    if(!used){
+      const it = items[0];
+      const buf = it.task !== null ? 110 : 60;
+      const r = fillHead(it.text, budget - buf, measureText);
+      if(!r || !r.rest.trim()) return null;
+      const first  = {indent:it.indent, ordered:it.ordered, text:r.head, task:it.task};
+      const second = {indent:it.indent, ordered:it.ordered, text:r.rest, task:null};
+      return [mk([first], start), mk([second].concat(items.slice(1)), b.ordered ? start + 1 : start)];
+    }
+    if(used >= items.length) return null;
+    return [mk(items.slice(0, used), start), mk(items.slice(used), b.ordered ? start + used : start)];
+  }
+  if(b.type === 'code'){
+    const lines = b.code.split('\n');
+    let used = 0;
+    for(let i = 0; i < lines.length; i++){
+      if(measureBlock({type:'code', lang:b.lang, code:lines.slice(0, i + 1).join('\n')}) <= budget){ used = i + 1; continue; }
+      break;
+    }
+    if(!used){
+      const line = lines[0];
+      let lo = 1, hi = line.length, best = 1;
+      while(lo <= hi){
+        const mid = (lo + hi) >> 1;
+        if(measureBlock({type:'code', lang:b.lang, code:line.slice(0, mid)}) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+      }
+      const restCode = line.slice(best) + (lines.length > 1 ? '\n' + lines.slice(1).join('\n') : '');
+      if(!restCode.trim()) return null;
+      return [{type:'code', lang:b.lang, code:line.slice(0, best)},
+              {type:'code', lang:b.lang, cont:true, code:restCode}];
+    }
+    if(used >= lines.length) return null;
+    return [{type:'code', lang:b.lang, code:lines.slice(0, used).join('\n')},
+            {type:'code', lang:b.lang, cont:true, code:lines.slice(used).join('\n')}];
+  }
+  return null;
+}
+
+/* ================= 整页拆分（空页仍放不下时使用） ================= */
+function splitCode(b, budget){
+  const lines = b.code.split('\n');
+  const pieces = []; let cur = [];
+  const mk = (arr, cont) => ({type:'code', lang:b.lang, cont, code: arr.join('\n')});
+  for(let i = 0; i < lines.length; i++){
+    const test = cur.concat(lines[i]);
+    if(measureBlock(mk(test, false)) <= budget){ cur = test; continue; }
+    if(cur.length){ pieces.push(mk(cur, false)); cur = [lines[i]]; continue; }
+    const line = lines[i];
+    let lo = 1, hi = line.length, best = 1;
+    while(lo <= hi){
+      const mid = (lo + hi) >> 1;
+      if(measureBlock(mk([line.slice(0, mid)], false)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    pieces.push(mk([line.slice(0, best)], false));
+    lines[i] = line.slice(best); i--;
+  }
+  if(cur.length) pieces.push(mk(cur, true));
+  if(pieces.length) pieces[0].cont = b.cont;
+  return pieces.length > 1 ? pieces : null;
+}
+function splitList(b, budget){
+  const items = b.items, ordered = b.ordered, start = b.start || 1;
+  const mk = (arr, s0) => ({type:'list', ordered, items: arr, start: s0});
+  const pieces = []; let cur = [], curStart = start, consumed = 0;
+  for(let i = 0; i < items.length; i++){
+    const test = cur.concat(items[i]);
+    if(measureBlock(mk(test, curStart)) <= budget){ cur = test; consumed++; continue; }
+    if(cur.length){ pieces.push(mk(cur, curStart)); curStart = start + consumed; cur = [items[i]]; consumed++; continue; }
+    const it = items[i];
+    const buf = it.task !== null ? 110 : 60;
+    const sp = splitText(it.text, budget - buf);
+    if(sp && sp.length > 1){
+      const newItems = sp.map((t,k)=>({ indent:it.indent, ordered:it.ordered, text:t, task: k===0 ? it.task : null }));
+      items.splice(i, 1, ...newItems); i--; continue;
+    }
+    return null;
+  }
+  if(cur.length) pieces.push(mk(cur, curStart));
+  return pieces.length > 1 ? pieces : null;
+}
+function trySplit(b, budget){
+  let parts = null;
+  if(b.type === 'p'){
+    const sp = splitText(b.text, budget);
+    parts = sp && sp.map(t=>({type:'p', text:t}));
+  }
+  else if(b.type === 'quote') parts = splitQuote(b, budget);
+  else if(b.type === 'code') parts = splitCode(b, budget);
+  else if(b.type === 'list') parts = splitList(b, budget);
+  return (parts && parts.length > 1) ? parts : null;
+}
+function minFill(t){ return t === 'code' ? 250 : (t === 'list' ? 170 : 150); }
+
+/* ================= 分页引擎 ================= */
+function paginate(blocks){
+  const budget = state.budget;
+  const pages = []; let cur = []; let curH = 0;
+  const queue = blocks.slice();
+  const flush = ()=>{ if(cur.length) pages.push(cur); cur = []; curH = 0; };
+  let guard = 0;
+  while(queue.length && guard++ < 9000){
+    const b = queue[0];
+    if(b.type === 'hr' && cur.length === 0){ queue.shift(); continue; }
+    const h = measureSeq(cur, b);
+    if(h <= budget){
+      if(/^h[123]$/.test(b.type) && cur.length && queue.length > 1){
+        const after = budget - h, nxt = queue[1];
+        const ok = after >= ORPHAN ||
+                   (!SPLITTABLE.has(nxt.type) && measureSeq(cur, b, nxt) <= budget);
+        if(!ok){ flush(); continue; }
+      }
+      cur.push(b); curH = h; queue.shift(); continue;
+    }
+    if(cur.length === 0){
+      const parts = trySplit(b, budget);
+      queue.shift();
+      if(parts){ for(let i = parts.length - 1; i >= 0; i--) queue.unshift(parts[i]); continue; }
+      pages.push([b]); continue;
+    }
+    /* 引用一律不参与页尾回填：当前页放不下就整体换页，
+       保证"完整一页"的部分是单一整块引用框 */
+    if(b.type === 'quote'){ flush(); continue; }
+    /* 其余可拆块：页尾回填只切"一片填满页尾 + 其余整体续到下页" */
+    const remain = budget - curH;
+    let parts = null;
+    if(remain >= minFill(b.type) && SPLITTABLE.has(b.type)){
+      parts = trySplitHead(b, remain);
+    }
+    if(parts){
+      queue.shift();
+      for(let i = parts.length - 1; i >= 0; i--) queue.unshift(parts[i]);
+      continue;
+    }
+    flush();
+  }
+  if(cur.length) pages.push(cur);
+  return pages.filter(p=>p.length);
+}
+
+/* ================= 渲染图卡 ================= */
+function applyAccent(card){
+  const acc = state.acc || THEMES[state.theme].acc;
+  card.style.setProperty('--acc2', acc);
+  card.style.setProperty('--quotebg', rgba(acc, .06));
+  card.style.setProperty('--markbg', rgba(acc, .17));
+}
+/* 署名水印：倾斜平铺的半透明文字，覆盖正文区域 */
+function watermarkHTML(){
+  if(!state.signWatermark || !state.by) return '';
+  const name = esc(state.by);
+  const cols = [...state.by].length > 8 ? 2 : 3;
+  let rows = '';
+  for(let r = 0; r < 10; r++){
+    rows += `<div class="wmrow${r % 2 ? ' odd' : ''}">` +
+      `<span class="wmtxt">${name}</span>`.repeat(cols) + '</div>';
+  }
+  return `<div class="wmlayer"><div class="wmgrid">${rows}</div></div>`;
+}
+function chrome(label, idx, total){
+  const brand = state.showBrand ? '<span class="chr">SHIYE · 拾页排印</span>' : '';
+  const pg = state.showPage
+    ? `<i class="fl"></i><span class="pg">${idx}<em>/${total}</em></span><i class="fl"></i>` : '';
+  const by = (state.by && state.signFooter) ? esc(state.by) : '';
+  const lcls = 'chlt' + (state.headerLines === 1 ? ' l1' : '');
+  return `<div class="chd"><span class="chl"><i class="cdot"></i><span class="${lcls}">${esc(label)}</span></span>${brand}</div>` +
+         `<div class="wm">${String(idx).padStart(2,'0')}</div>` +
+         watermarkHTML() +
+         `<div class="cft"><span class="fby">${by}</span><span class="fpg">${pg}</span><span></span></div>`;
+}
+function computeScale(){
+  if(window.innerWidth <= 960){
+    const availH = Math.max(360, Math.min(560, window.innerHeight * 0.66));
+    let w = Math.min(window.innerWidth * 0.74, (availH - 30) * CARD_W / cardH());
+    state.k = Math.max(w, 150) / CARD_W;
+    return;
+  }
+  const controlsH = document.querySelector('.controls').offsetHeight;
+  const availH = Math.max(430, window.innerHeight - 62 - controlsH - 96);
+  let w = Math.min(330, Math.max(220, (filmstrip.clientWidth - 70) * 0.36));
+  w = Math.min(w, (availH - 40) * CARD_W / cardH());
+  state.k = Math.max(w, 170) / CARD_W;
+}
+function buildEmpty(){
+  const d = document.createElement('div');
+  d.className = 'empty';
+  d.innerHTML = '<b>还没有内容</b><span>在左侧粘贴 Markdown，或将 .md 文件拖进页面</span><button id="btnEmptySample">载入示例</button>';
+  d.querySelector('button').addEventListener('click', loadSample);
+  return d;
+}
+function renderPages(){
+  computeScale();
+  filmstrip.innerHTML = '';
+  const pages = state.pages;
+  if(!pages.length){ filmstrip.appendChild(buildEmpty()); updateStats(); return; }
+  const k = state.k, W = Math.round(CARD_W * k), H = Math.round(cardH() * k);
+  const label = state.label || state.firstH1 || '拾页笔记';
+  pages.forEach((bl, i)=>{
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.animationDelay = Math.min(i * 55, 550) + 'ms';
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.style.width = W + 'px'; slot.style.height = H + 'px';
+    const card = document.createElement('div');
+    card.className = 'card t-' + state.theme + ' ' + state.bodyFont;
+    card.style.width = CARD_W + 'px'; card.style.height = cardH() + 'px';
+    card.style.transform = 'scale(' + k + ')';
+    applyAccent(card);
+    card.innerHTML = chrome(label, i + 1, pages.length) +
+      '<div class="card-content ' + state.bodyFont + '">' +
+      bl.map(blockToHTML).join('') + '</div>';
+    slot.appendChild(card); cell.appendChild(slot);
+    const cap = document.createElement('div');
+    cap.className = 'cap';
+    cap.textContent = `第 ${i+1} 页 · 共 ${pages.length} 页 · 点击放大`;
+    cell.appendChild(cap);
+    cell.addEventListener('click', ()=>openLB(i));
+    filmstrip.appendChild(cell);
+  });
+  updateStats();
+}
+function updateStats(){
+  const n = ta.value.replace(/\s/g,'').length;
+  $('stat').textContent = `${n} 字 · ${state.pages.length} 页 · ${state.ratio}`;
+}
+
+/* ================= 重建流程 ================= */
+async function rebuild(){
+  const rev = ++rebuildRev;
+  syncMeasureFont();
+  state.budget = cardH() - 2 - PAD_T - PAD_B;
+  const text = ta.value;
+  if(!text.trim()){ state.pages = []; state.firstH1=''; renderPages(); return; }
+  const blocks = parseBlocks(text);
+  state.firstH1 = '';
+  const h1 = blocks.find(b=>b.type==='h1');
+  if(h1) state.firstH1 = h1.text.replace(/[*`~[\]]/g,'').slice(0,56);
+  if(blocks.length && blocks[0].type === 'h1') blocks[0]._lead = true;
+  await ensureFonts();
+  if(rev !== rebuildRev) return;
+  await preloadImages(collectUrls(blocks));
+  if(rev !== rebuildRev) return;
+  normalizeBlocks(blocks);
+  state.pages = paginate(blocks);
+  if(rev !== rebuildRev) return;
+  renderPages();
+}
+let rebuildTimer = null;
+function scheduleRebuild(delay){
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(rebuild, delay == null ? 450 : delay);
+}
+
+/* ================= 放大预览 ================= */
+const lb = $('lightbox');
+function openLB(i){
+  const n = state.pages.length;
+  if(!n) return;
+  lbIdx = Math.max(0, Math.min(n - 1, i));
+  const k2 = Math.min((window.innerWidth - 40) / CARD_W, (window.innerHeight - 160) / cardH());
+  const src = filmstrip.querySelectorAll('.card')[lbIdx];
+  if(!src) return;
+  const stage = $('lbStage');
+  stage.innerHTML = '';
+  stage.style.width = Math.round(CARD_W * k2) + 'px';
+  stage.style.height = Math.round(cardH() * k2) + 'px';
+  const clone = src.cloneNode(true);
+  clone.style.transform = 'scale(' + k2 + ')';
+  stage.appendChild(clone);
+  $('lbIdx').textContent = (lbIdx + 1) + ' / ' + n;
+  $('lbPrev').style.visibility = lbIdx === 0 ? 'hidden' : 'visible';
+  $('lbNext').style.visibility = lbIdx === n - 1 ? 'hidden' : 'visible';
+  lb.classList.add('open');
+}
+function closeLB(){ lb.classList.remove('open'); }
+$('lbClose').addEventListener('click', closeLB);
+lb.addEventListener('click', e=>{ if(e.target === lb) closeLB(); });
+$('lbPrev').addEventListener('click', ()=>openLB(lbIdx - 1));
+$('lbNext').addEventListener('click', ()=>openLB(lbIdx + 1));
+document.addEventListener('keydown', e=>{
+  if(!lb.classList.contains('open')) return;
+  if(e.key === 'Escape') closeLB();
+  if(e.key === 'ArrowLeft') openLB(lbIdx - 1);
+  if(e.key === 'ArrowRight') openLB(lbIdx + 1);
+});
+
+/* ================= 导出 ================= */
+function fileBase(){
+  return (state.label || state.firstH1 || '拾页图卡').replace(/[\\/:*?"<>|\s]+/g,'').slice(0,20) || '拾页图卡';
+}
+function saveBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+function exportErrToast(e){
+  if(e && (e.name === 'SecurityError' || /taint/i.test(e.message || '')))
+    toast('导出受阻：直接双击打开网页时，浏览器禁止读取本地图片像素。可通过本地服务器（如 VS Code Live Server）打开本页面，相对路径图片即可正常导出', 'err');
+  else toast('导出失败：' + (e && e.message || e), 'err');
+}
+async function rasterize(i){
+  const card = filmstrip.querySelectorAll('.card')[i];
+  const bg = getComputedStyle(card).backgroundColor;
+  /* scale 为栅格化倍率：文字按倍率重新绘制（而非放大位图），
+     默认 2×（2160 宽），保证导出图适度放大后文字依然锐利 */
+  return html2canvas(card, {
+    scale: state.exportScale, useCORS: true, backgroundColor: bg, logging: false,
+    width: CARD_W, height: cardH(),
+    windowWidth: CARD_W + 64, windowHeight: cardH() + 64,
+    onclone: d => {
+      const st = d.createElement('style');
+      st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+      d.head.appendChild(st);
+      d.body.style.backgroundImage = 'none';
+      d.body.style.backdropFilter = 'none';
+      d.body.style.webkitBackdropFilter = 'none';
+      d.querySelectorAll('.card').forEach(c=>{
+        c.style.transform = 'none';
+        c.style.boxShadow = 'none';
+        c.style.animation = 'none';
+        c.style.opacity = '1';
+      });
+    }
+  });
+}
+async function downloadPage(i){
+  if(typeof html2canvas === 'undefined'){ toast('截图组件未能加载，请检查网络后刷新', 'err'); return; }
+  toast('正在生成第 ' + (i+1) + ' 页…');
+  try{
+    await ensureFonts();
+    const canvas = await rasterize(i);
+    const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
+    saveBlob(blob, `${fileBase()}-第${i+1}页-共${state.pages.length}页.png`);
+    toast('已保存第 ' + (i+1) + ' 页图片');
+  }catch(e){ console.error(e); exportErrToast(e); }
+}
+$('lbDown').addEventListener('click', ()=>downloadPage(lbIdx));
+$('btnExport').addEventListener('click', async ()=>{
+  const n = state.pages.length;
+  if(!n){ toast('请先输入内容', 'err'); return; }
+  if(typeof html2canvas === 'undefined'){ toast('截图组件未能加载，请检查网络后刷新', 'err'); return; }
+  const btn = $('btnExport');
+  btn.disabled = true;
+  try{
+    await ensureFonts();
+    const zip = (typeof JSZip !== 'undefined') ? new JSZip() : null;
+    for(let i = 0; i < n; i++){
+      btn.textContent = `导出中 ${i+1}/${n}`;
+      const canvas = await rasterize(i);
+      const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
+      const name = `${fileBase()}-第${i+1}页-共${n}页.png`;
+      if(zip) zip.file(name, blob);
+      else { saveBlob(blob, name); await sleep(350); }
+    }
+    if(zip){
+      btn.textContent = '打包中…';
+      const b = await zip.generateAsync({type:'blob'});
+      saveBlob(b, `${fileBase()}-共${n}页.zip`);
+    }
+    toast(`已导出 ${n} 张图片（${state.exportScale}× 清晰度）` + (zip ? '（已打包为 zip）' : ''));
+  }catch(e){ console.error(e); exportErrToast(e); }
+  btn.disabled = false; btn.textContent = '导出图片';
+});
+
+/* ================= 控件绑定 ================= */
+function bindSeg(id, fn){
+  const seg = $(id);
+  seg.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x === b));
+    fn(b.dataset.v);
+  });
+}
+bindSeg('segRatio', v=>{ state.ratio = v; scheduleRebuild(0); });
+bindSeg('segScale', v=>{ state.exportScale = +v; });   // 仅影响导出，无需重排
+bindSeg('segFont', v=>{ state.bodyFont = v; scheduleRebuild(0); });
+bindSeg('segHLines', v=>{ state.headerLines = +v; renderPages(); });
+/* 署名方式：页脚 / 水印为独立开关，可多选 */
+$('segSign').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  b.classList.toggle('on');
+  if(b.dataset.v === 'footer') state.signFooter = b.classList.contains('on');
+  else state.signWatermark = b.classList.contains('on');
+  renderPages();
+});
+$('swThemes').addEventListener('click', e=>{
+  const b = e.target.closest('.sw'); if(!b) return;
+  $('swThemes').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', x === b));
+  state.theme = b.dataset.t;
+  $('accDots').querySelectorAll('.dt').forEach(x=>x.classList.remove('on'));
+  state.acc = null;
+  renderPages();
+});
+$('accDots').addEventListener('click', e=>{
+  const b = e.target.closest('.dt'); if(!b || b.classList.contains('custom')) return;
+  $('accDots').querySelectorAll('.dt').forEach(x=>x.classList.toggle('on', x === b));
+  state.acc = b.dataset.c;
+  $('accCustom').style.setProperty('--c', b.dataset.c);
+  renderPages();
+});
+$('accPick').addEventListener('input', e=>{
+  state.acc = e.target.value;
+  const c = $('accCustom');
+  c.style.setProperty('--c', e.target.value);
+  $('accDots').querySelectorAll('.dt').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');
+  renderPages();
+});
+$('inpLabel').addEventListener('input', e=>{ state.label = e.target.value.trim(); renderPages(); });
+$('inpBy').addEventListener('input', e=>{ state.by = e.target.value.trim(); renderPages(); });
+$('chkPage').addEventListener('change', e=>{ state.showPage = e.target.checked; renderPages(); });
+$('chkBrand').addEventListener('change', e=>{ state.showBrand = e.target.checked; renderPages(); });
+ta.addEventListener('input', ()=>scheduleRebuild(450));
+ta.addEventListener('keydown', e=>{
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    const s = ta.selectionStart;
+    ta.setRangeText('  ', s, ta.selectionEnd, 'end');
+    scheduleRebuild(600);
+  }
+});
+window.addEventListener('resize', ()=>{ clearTimeout(window.__rz); window.__rz = setTimeout(renderPages, 200); });
+if(document.fonts && document.fonts.addEventListener){
+  document.fonts.addEventListener('loadingdone', ()=>scheduleRebuild(80));
+}
+
+/* ================= 原稿保存（.md / .txt 可选） ================= */
+function draftName(){
+  return (state.label || state.firstH1 || '拾页原稿').replace(/[\\/:*?"<>|\s]+/g,'').slice(0,24) || '拾页原稿';
+}
+function saveDraft(ext){
+  if(!ta.value.trim()){ toast('原稿为空，无需保存', 'err'); return; }
+  const mime = ext === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
+  const blob = new Blob([ta.value], {type: mime});
+  const name = draftName() + '.' + ext;
+  saveBlob(blob, name);
+  toast('已保存为「' + name + '」');
+}
+$('btnSave').addEventListener('click', e=>{
+  e.stopPropagation();
+  $('saveMenu').classList.toggle('show');
+});
+$('saveMenu').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  $('saveMenu').classList.remove('show');
+  saveDraft(b.dataset.ext);
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.savewrap')) $('saveMenu').classList.remove('show');
+});
+
+/* ================= 文件导入 / 拖拽 ================= */
+function handleFile(file){
+  if(!file) return;
+  const okName = /\.(md|markdown|txt)$/i.test(file.name) || (file.type && file.type.startsWith('text'));
+  if(!okName){ toast('请导入 .md / .markdown / .txt 文本文件', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    ta.value = reader.result;
+    state.label = file.name.replace(/\.(md|markdown|txt)$/i,'').slice(0,56);
+    $('inpLabel').value = state.label;
+    scheduleRebuild(0);
+    toast('已载入「' + file.name + '」');
+  };
+  reader.readAsText(file, 'utf-8');
+}
+$('btnOpen').addEventListener('click', ()=>$('fileInput').click());
+$('fileInput').addEventListener('change', e=>{ handleFile(e.target.files[0]); e.target.value = ''; });
+window.addEventListener('dragover', e=>e.preventDefault());
+window.addEventListener('dragenter', e=>{ e.preventDefault(); dragDepth++; $('dropmask').classList.add('show'); });
+window.addEventListener('dragleave', ()=>{ if(--dragDepth <= 0){ dragDepth = 0; $('dropmask').classList.remove('show'); } });
+window.addEventListener('drop', e=>{
+  e.preventDefault(); dragDepth = 0; $('dropmask').classList.remove('show');
+  const files = [...e.dataTransfer.files];
+  const md = files.find(f=>/\.(md|markdown|txt)$/i.test(f.name) || (f.type && f.type.startsWith('text')));
+  if(md){ handleFile(md); return; }
+  if(files.some(f=>/^image\//.test(f.type))){
+    toast('本地图片请在正文中以路径引用，如 ![](./images/cover.jpg)');
+    return;
+  }
+  if(files.length) toast('请拖入 .md / .txt 文件', 'err');
+});
+$('btnClear').addEventListener('click', ()=>{
+  ta.value = ''; scheduleRebuild(0);
+  toast('已清空，可点「示例」恢复演示文稿');
+});
+
+/* ================= 示例文稿 ================= */
+const SAMPLE = [
+'# 独处的周末，是一场安静的恢复',
+'',
+'被工作追着跑了一周，周末不该只是"补觉日"。',
+'这是我摸索了很久的**独处周末流程**，照着做，',
+'周一回到工位时，整个人是==满电==的。',
+'',
+'> 独处不是孤独，而是把注意力从外界收回来，重新分给自己。',
+'> 一个人的时候，才听得见自己真正的想法：',
+'> 哪些事是真心想做，哪些只是被推着走。',
+'> 把周末过好，其实是在练习与自己相处。',
+'',
+'---',
+'',
+'## 一、早晨：慢启动',
+'',
+'不要一睁眼就摸手机。拉开窗帘，先让自然光进来，',
+'给自己 20 分钟的"缓冲带"：',
+'',
+'- 烧一壶水，认真做一份早餐',
+'- 顺手把窗台植物浇水、擦叶',
+'- 写下今天 ==只想做== 的三件事，别贪多',
+'',
+'做手冲的话，我的参数给你抄：',
+'',
+'```text',
+'粉水比   1 : 15',
+'水温     90°C（深烘 85°C）',
+'研磨     中细，白砂糖感',
+'总时长   2 分 30 秒 ± 5 秒',
+'```',
+'',
+'![清晨的窗边](https://picsum.photos/seed/morninglight/1200/800.jpg)',
+'',
+'## 二、下午：出门两小时',
+'',
+'在家待久了反而更累，下午一定要**出门走走**。',
+'不用有目的地，用走路把脑子清空：',
+'',
+'1. 去菜市场或超市，买今晚的食材',
+'2. 找一家没去过的咖啡店坐半小时',
+'3. 回家路上不戴耳机，听真实世界的声音',
+'',
+'> 消耗的是体力，恢复的是心力。',
+'',
+'## 三、夜晚：给下周铺路',
+'',
+'晚上留一小时，做一点"轻整理"：',
+'',
+'- [ ] 桌面归零，衣服归位',
+'- [ ] 写下周最重要的三件事',
+'- [ ] 十二点前睡觉，睡前书放床头',
+'',
+'![傍晚的书桌](https://picsum.photos/seed/desknook/1200/750.jpg)',
+'',
+'---',
+'',
+'## 我的周末开销（参考）',
+'',
+'| 项目 | 花费 | 备注 |',
+'| --- | --- | --- |',
+'| 食材 | 45 元 | 两餐 + 水果 |',
+'| 咖啡 | 28 元 | 手冲豆摊薄 |',
+'| 交通 | 6 元 | 地铁来回 |',
+'',
+'一个人把周末过好，不需要花很多钱，',
+'需要的只是**一点秩序感**。',
+'',
+'愿你也把周末还给自己。'
+].join('\n');
+function loadSample(){
+  ta.value = SAMPLE;
+  state.label = ''; $('inpLabel').value = '';
+  scheduleRebuild(0);
+}
+$('btnSample').addEventListener('click', loadSample);
+
+/* ================= 启动 ================= */
+loadSample();
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>scheduleRebuild(50));
+}
+</script>
+</body>
+</html>
