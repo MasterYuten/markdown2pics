@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>拾页 · Markdown 转多页图卡</title>
+<title>SHIYE·拾页排印 · Markdown 转多页图卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"
@@ -36,22 +36,25 @@ button,.sw,.dt,.cell,.switch{touch-action:manipulation;-webkit-tap-highlight-col
   padding:0 22px; border-bottom:1px solid var(--line);
   background:rgba(250,247,239,.86); backdrop-filter:blur(8px); position:relative; z-index:10;
 }
-.brand{display:flex; align-items:center; gap:13px}
+.brand{display:flex; align-items:center; gap:13px; min-width:0}
 .seal{
   width:36px;height:36px;border-radius:8px;background:var(--acc);color:#faf6ea;
-  display:flex;align-items:center;justify-content:center;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
   font-family:'Noto Serif SC',serif;font-weight:900;font-size:19px;
   box-shadow:0 4px 10px rgba(181,67,46,.32);
 }
-.bt b{font-family:'Noto Serif SC',serif;font-size:19px;font-weight:900;letter-spacing:.1em;display:block;line-height:1.2}
+.bt{min-width:0}
+.bt b{font-family:'Noto Serif SC',serif;font-size:19px;font-weight:900;letter-spacing:.1em;display:block;line-height:1.2;white-space:nowrap}
 .bt span{font-size:11.5px;color:var(--sub);letter-spacing:.08em}
 .primary{
   background:var(--ink);color:#f6f1e4;border:0;border-radius:9px;
   padding:10px 24px;font-size:14px;letter-spacing:.18em;cursor:pointer;
-  transition:transform .15s, box-shadow .15s;
+  transition:transform .15s, box-shadow .15s, background .15s;flex:0 0 auto;
 }
 .primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(38,34,26,.28)}
 .primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.primary.stopbtn{background:var(--acc);letter-spacing:.08em}
+.primary.stopbtn:hover{box-shadow:0 8px 18px rgba(181,67,46,.32)}
 
 /* ============ 主布局 ============ */
 main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
@@ -59,10 +62,10 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .preview{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
 
 /* ---- 编辑区 ---- */
-.ehead{display:flex;align-items:center;justify-content:space-between}
+.ehead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .etitle{font-family:'Noto Serif SC',serif;font-weight:700;font-size:15px;letter-spacing:.2em}
 .etitle i{font-style:normal;font-size:10px;color:var(--sub);letter-spacing:.25em;margin-left:8px;vertical-align:2px}
-.ebtns{display:flex;gap:7px;position:relative}
+.ebtns{display:flex;gap:7px;position:relative;flex-wrap:wrap}
 .ebtns > button, .ebtns .savewrap > button{
   background:#fff;border:1px solid var(--line);border-radius:8px;
   padding:6px 11px;font-size:12.5px;color:var(--ink);cursor:pointer;transition:.15s;white-space:nowrap;
@@ -89,13 +92,16 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   font-family:inherit;transition:border-color .2s;
 }
 #mdInput:focus{border-color:var(--acc)}
-.efoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--sub)}
-.efoot .hint{text-align:right;letter-spacing:.02em}
+.efoot{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  font-size:11.5px;color:var(--sub);
+}
+.efoot .hint{text-align:left;letter-spacing:.02em}
 
 /* ---- 版式控制面板 ---- */
 .controls{
   background:#fff;border:1px solid var(--line);border-radius:14px;
-  padding:13px 18px;display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-end;
+  padding:13px 18px;display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;
   box-shadow:0 3px 14px rgba(60,48,20,.05);
 }
 .cg{display:flex;flex-direction:column;gap:7px}
@@ -104,10 +110,8 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .seg button{border:0;background:transparent;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--sub);letter-spacing:.05em;transition:.15s}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#f6f1e4}
-/* 比例选择：两行排布（第一行竖版 3:4 / 3:5 / 9:16，第二行横版 4:3 / 16:9），两行等宽、按钮平分 */
 .ratioseg{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .ratioseg .seg button{flex:1 1 0;text-align:center;white-space:nowrap}
-/* 主题色块：固定 4 列 × 2 行网格 */
 .swatches{display:grid;grid-template-columns:repeat(4,27px);gap:9px}
 .sw{
   width:27px;height:27px;border-radius:8px;cursor:pointer;
@@ -146,10 +150,10 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   flex:1;min-height:0;display:flex;gap:26px;align-items:flex-start;
   overflow-x:auto;overflow-y:hidden;padding:14px 26px 26px;
 }
-.filmstrip::-webkit-scrollbar{height:9px}
+.filmstrip::-webkit-scrollbar{height:9px;width:9px}
 .filmstrip::-webkit-scrollbar-track{background:transparent}
 .filmstrip::-webkit-scrollbar-thumb{background:#c9bfa6;border-radius:5px}
-/* 入场动画只用位移、不用透明度（防止导出克隆时动画重播造成发暗） */
+.filmstrip.longscroll{overflow-y:auto}
 .cell{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:zoom-in;flex:0 0 auto;animation:rise .5s both}
 @keyframes rise{from{transform:translateY(16px)}}
 .slot{position:relative}
@@ -166,8 +170,9 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .card{
   position:relative;overflow:hidden;transform-origin:top left;
   box-shadow:0 14px 34px rgba(43,35,20,.18);
-  font-size:24px;line-height:1.9;letter-spacing:.03em;
-  /* 主题变量：宣纸 */
+  font-size:24px;line-height:1.8;letter-spacing:.03em;
+  /* 中文禁则（避头尾）：确保句读等标点不出现在视觉行首 */
+  line-break:strict;
   --bg:#f8f3e8;--ink2:#28231a;--sub2:#948a76;--acc2:#b5432e;
   --line2:#ddd3bd;--codebg:#efe7d4;--quotebg:rgba(181,67,46,.06);
   --markbg:rgba(181,67,46,.16);--photobg:#fffdf7;
@@ -209,9 +214,11 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   --line2:#e6d6b4;--codebg:#f2e4c6;--quotebg:rgba(192,125,21,.07);
   --markbg:rgba(192,125,21,.16);--photobg:#fdf8ec;
 }
-.card h1,.card h2,.card h3,.card h4,.card h5,.card h6,.pg,.wm{font-family:'Noto Serif SC','Songti SC','SimSun',serif}
+.card h1,.card h2,.card h3,.card h4,.card h5,.card h6{
+  font-family:var(--hf,'Noto Serif SC','Songti SC','SimSun',serif);
+}
+.card .pg,.card .wm{font-family:'Noto Serif SC','Songti SC','SimSun',serif}
 
-/* 正文区：严格锁定在页眉之下、页脚之上的内容带内 */
 .card-content{position:relative;z-index:1;padding:150px 90px 130px;width:100%}
 .card .card-content{height:100%;overflow:hidden;clip-path:inset(150px 0 130px 0)}
 .card-content > *:first-child{margin-top:0}
@@ -219,7 +226,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 
 .card p{margin:0 0 26px;text-align:justify}
 
-/* ============ 标题体系：1~6 级字号严格递减，标识符号渐变区分 ============ */
 .card h1{font-size:44px;font-weight:900;line-height:1.5;margin:6px 0 34px;position:relative;padding-bottom:26px;letter-spacing:.04em}
 .card h1::after{content:'';position:absolute;left:2px;bottom:0;width:64px;height:5px;background:var(--acc2)}
 .card h1.lead{font-size:60px}
@@ -242,14 +248,40 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 
 .card blockquote{
   margin:6px 0 30px;padding:22px 26px;border-left:4px solid var(--acc2);
-  background:var(--quotebg);border-radius:0 10px 10px 0;font-size:.96em;
+  background:var(--quotebg);border-radius:0 10px 10px 0;
 }
+.card blockquote .ql{position:relative;padding-left:36px;margin:8px 0 10px}
+.card blockquote .ql::before{
+  content:'';position:absolute;left:9px;top:.76em;width:10px;height:10px;
+  border-radius:50%;background:var(--acc2);
+}
+.card blockquote .ql.lv2{margin-left:48px}
+.card blockquote .ql.lv3{margin-left:92px}
+.card blockquote .ql.lv2::before{
+  left:12px;top:.8em;width:8px;height:8px;border-radius:1.5px;
+}
+.card blockquote .ql.lv3::before{
+  left:11px;top:.78em;width:9px;height:9px;border-radius:50%;
+  background:transparent;border:2px solid var(--acc2);
+}
+.card blockquote .ql.qol::before,
+.card blockquote .ql.qtask::before{content:none}
+.card blockquote .qm{
+  position:absolute;left:2px;top:1px;color:var(--acc2);
+  font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-weight:700;font-size:.9em;
+}
+.card blockquote .qchk{
+  position:absolute;left:2px;top:.36em;width:24px;height:24px;border:2px solid var(--acc2);
+  border-radius:6px;font-size:16px;line-height:20px;text-align:center;color:var(--acc2);
+}
+
 .card pre.cb{
-  position:relative;margin:8px 0 30px;background:var(--codebg);
+  position:relative;margin:8px  0 30px;background:var(--codebg);
   border:1px solid var(--line2);border-left:4px solid var(--acc2);border-radius:9px;
   padding:34px 26px 24px;font-size:19px;line-height:1.75;
   font-family:ui-monospace,Consolas,'Courier New',monospace;
   white-space:pre-wrap;overflow-wrap:break-word;
+  line-break:auto;   /* 代码块不适用中文禁则 */
 }
 .card pre.cb .lang, .card pre.cb .cont{
   position:absolute;top:12px;right:16px;font-size:13px;color:var(--sub2);letter-spacing:.14em;
@@ -269,6 +301,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   left:11px;top:.78em;width:9px;height:9px;border-radius:50%;
   background:transparent;border:2px solid var(--acc2);
 }
+.card ul > li.cont:not(.task)::before{content:none}
 .card li.lv2{margin-left:48px}
 .card li.lv3{margin-left:92px}
 .card .onum{position:absolute;left:2px;top:1px;color:var(--acc2);font-family:'Noto Serif SC',serif;font-weight:700;font-size:.9em}
@@ -277,7 +310,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   border-radius:6px;font-size:16px;line-height:20px;text-align:center;color:var(--acc2);
 }
 
-/* 表格：列间竖线 */
 .card table{border-collapse:collapse;font-size:21px;width:max-content;max-width:100%;margin:6px 0 30px}
 .card th{border-top:3px solid var(--acc2);border-bottom:1px solid var(--line2);padding:14px 20px;text-align:left;font-weight:700}
 .card td{border-bottom:1px solid var(--line2);padding:13px 20px}
@@ -298,7 +330,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 }
 .card .missb em{font-style:normal;font-size:15px;opacity:.75}
 
-/* 署名水印层：仅覆盖正文区域（页眉之下、页脚之上），倾斜平铺 */
 .card .wmlayer{
   position:absolute;z-index:3;pointer-events:none;
   top:150px;bottom:130px;left:0;right:0;overflow:hidden;
@@ -307,7 +338,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   position:absolute;left:50%;top:50%;
   transform:rotate(-22deg);
   display:flex;flex-direction:column;justify-content:space-between;
-  /* 尺寸由 JS 按卡片宽高动态计算，保证宽幅卡片四角也有水印覆盖 */
 }
 .card .wmrow{display:flex;justify-content:space-between;padding:0 30px}
 .card .wmrow.odd{padding:0 30px 0 250px}
@@ -316,7 +346,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   opacity:.08;white-space:nowrap;
 }
 
-/* 页眉：固定高度，标题支持 1~2 行（行数由开关控制），位置恒定不随标题长短变化 */
 .card .chd{
   position:absolute;z-index:2;top:50px;left:90px;right:90px;height:51px;
   display:flex;justify-content:space-between;align-items:center;
@@ -345,12 +374,15 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .card .fl{width:52px;height:1px;background:var(--line2);display:block}
 .card .pg{font-size:21px;color:var(--ink2);letter-spacing:.05em}
 .card .pg em{font-style:normal;color:var(--sub2);font-size:18px}
+.card .fsite{justify-self:end;text-align:right;line-height:1.5}
+.card .fsn{display:block;font-size:14px;font-weight:700;letter-spacing:.14em;color:var(--ink2)}
+.card .fsu{display:block;font-size:12px;letter-spacing:.03em;color:var(--sub2)}
 .card .wm{
-  position:absolute;z-index:0;right:20px;bottom:-34px;font-size:230px;font-weight:900;
+  position:absolute;z-index:0;right:20px;bottom:-14px;font-size:230px;font-weight:900;
   line-height:1;letter-spacing:-6px;color:var(--ink2);opacity:.05;pointer-events:none;
 }
 
-/* ============ 测量容器：与真实卡片完全同构（宽度由 JS 按比例同步） ============ */
+/* ============ 测量容器 ============ */
 #measure{position:fixed;left:-9999px;top:0;width:1080px;visibility:hidden;pointer-events:none;z-index:-1}
 #measure .card-content{padding:0 90px;height:auto;overflow:visible;clip-path:none}
 
@@ -391,6 +423,19 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .lightbox.open{display:flex}
 .lbwrap{position:relative;box-shadow:0 30px 90px rgba(0,0,0,.55)}
 .lbwrap .card{position:absolute;left:0;top:0}
+.lbwrap.panmode{
+  overflow:hidden; cursor:grab; touch-action:none;
+  user-select:none; -webkit-user-select:none;
+  box-shadow:none; background:rgba(0,0,0,.18); border-radius:6px;
+}
+.lbwrap.panmode:active{cursor:grabbing}
+.panholder{
+  position:absolute; left:0; top:0; transform-origin:0 0;
+  box-shadow:0 30px 90px rgba(0,0,0,.55);
+}
+.panholder .card{position:absolute;left:0;top:0}
+.panholder img{-webkit-user-drag:none}
+.lbhint{color:#d8d0be;font-size:12px;letter-spacing:.08em}
 .lbbar{display:flex;gap:12px;align-items:center}
 .lbbar button{
   background:transparent;border:1px solid rgba(246,241,228,.4);color:#f6f1e4;
@@ -412,6 +457,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
     min-height:0;padding:10px 14px 20px;
     scroll-snap-type:x proximity;
   }
+  .filmstrip.longscroll{scroll-snap-type:none}
   .cell{scroll-snap-align:center}
   .empty{padding:40px 24px}
   .pagefoot{height:auto;padding:8px 12px}
@@ -425,7 +471,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   .bt b{font-size:17px}
   .bt span{display:none}
   .primary{padding:8px 16px;font-size:13px;letter-spacing:.1em}
-  .ehead{flex-wrap:wrap;gap:6px}
   .ebtns > button, .ebtns .savewrap > button{padding:5px 9px;font-size:12px}
   .editor{height:34vh;min-height:210px}
   .controls input[type=text]{width:130px}
@@ -441,7 +486,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 <header class="topbar">
   <div class="brand">
     <span class="seal">拾</span>
-    <div class="bt"><b>拾页</b><span>Markdown 转多页图卡</span></div>
+    <div class="bt"><b>SHIYE·拾页排印</b><span>将图文转为分页多图或长图，可用于即时通讯软件、社交媒体等发表，支持基础markdown格式</span></div>
   </div>
   <button id="btnExport" class="primary">导出图片</button>
 </header>
@@ -452,6 +497,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
       <span class="etitle">原稿 <i>DRAFT</i></span>
       <div class="ebtns">
         <button id="btnOpen">打开文件</button>
+        <button id="btnImgs" title="导入本地图片：选择图片文件后，正文中以 ![](文件名) 引用即可正常显示与导出（也可直接把图片拖进页面）">图片</button>
         <span class="savewrap">
           <button id="btnSave">保存</button>
           <div class="savemenu" id="saveMenu">
@@ -482,14 +528,20 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
           <div class="seg">
             <button data-v="4:3">4 : 3</button>
             <button data-v="16:9">16 : 9</button>
+            <button data-v="long" title="不分页，全部内容生成一张连续长图">长图</button>
           </div>
         </div>
       </div>
       <div class="cg"><span class="cgl">导出清晰度</span>
         <div class="seg" id="segScale">
-          <button data-v="1" title="宽 1080，文件最小">标准</button>
+          <button data-v="1" title="1 倍尺寸，文件最小">标准</button>
           <button data-v="2" class="on" title="2 倍尺寸，放大后文字依然清晰">高清</button>
           <button data-v="3" title="3 倍尺寸，文件最大">超清</button>
+        </div>
+      </div>
+      <div class="cg"><span class="cgl">标题字体</span>
+        <div class="seg" id="segHFont">
+          <button data-v="ser" class="on">宋</button><button data-v="kai">楷</button><button data-v="san">黑</button>
         </div>
       </div>
       <div class="cg"><span class="cgl">正文字体</span>
@@ -539,8 +591,8 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
       <div class="cg"><span class="cgl">页码</span>
         <label class="switch"><input type="checkbox" id="chkPage" checked><i></i><span>显示 X/Y</span></label>
       </div>
-      <div class="cg"><span class="cgl">刊头字样</span>
-        <label class="switch"><input type="checkbox" id="chkBrand" checked><i></i><span>显示 SHIYE·拾页排印</span></label>
+      <div class="cg"><span class="cgl">本站信息</span>
+        <label class="switch"><input type="checkbox" id="chkBrand" checked><i></i><span>显示本站信息（感谢宣传！）</span></label>
       </div>
     </div>
     <div class="filmstrip" id="filmstrip"></div>
@@ -548,12 +600,13 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 </main>
 
 <footer class="pagefoot">
-  <span>站长：神之吹息。版本：1.00</span>
+  <span>站长：神之吹息。版本：1.01</span>
   <span>开源地址：<a href="https://github.com/MasterYuten/markdown2pics" target="_blank" rel="noopener">https://github.com/MasterYuten/markdown2pics</a></span>
 </footer>
 
 <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
-<div class="dropmask" id="dropmask"><div class="dbox">松开鼠标，导入 Markdown / TXT 文件</div></div>
+<input type="file" id="imgInput" accept="image/*" multiple hidden>
+<div class="dropmask" id="dropmask"><div class="dbox">松开鼠标，导入 Markdown / TXT / 图片文件</div></div>
 <div class="lightbox" id="lightbox">
   <div class="lbwrap" id="lbStage"></div>
   <div class="lbbar">
@@ -563,6 +616,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
     <button id="lbDown" class="pri">下载此页</button>
     <button id="lbClose">关闭</button>
   </div>
+  <div class="lbhint" id="lbHint"></div>
 </div>
 <div class="toastwrap" id="toastWrap"></div>
 <div id="measure" class="card t-xuanzhi" aria-hidden="true"><div class="card-content" id="measureInner"></div></div>
@@ -572,16 +626,15 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 <script>
 'use strict';
 /* ================= 常量与状态 ================= */
-/* 卡片尺寸：宽高均由比例决定（竖版 3:4 / 3:5 / 9:16，横版 4:3 / 16:9） */
 const CARD_SIZE = {
   '3:4':  { w:1080, h:1440 },
   '3:5':  { w:1080, h:1800 },
   '9:16': { w:1080, h:1920 },
   '4:3':  { w:1440, h:1080 },
   '16:9': { w:1920, h:1080 }
+  /* 'long'（长图）：宽固定 1080，高度随内容动态计算（state.longH） */
 };
 const PAD_T = 150, PAD_B = 130, PAD_X = 90;
-const ORPHAN = 200;
 const THEMES = {
   xuanzhi:{name:'宣纸', acc:'#b5432e'},
   moye:   {name:'墨夜', acc:'#d9a441'},
@@ -593,30 +646,37 @@ const THEMES = {
   hupo:   {name:'琥珀', acc:'#c07d15'}
 };
 const BODY_FAM = { ser:'"Noto Serif SC"', kai:'"LXGW WenKai"', san:'"Noto Sans SC"' };
+const HEAD_FAM = BODY_FAM;
 const SPLITTABLE = new Set(['p','quote','list','code']);
 const state = {
-  ratio:'3:4', theme:'xuanzhi', acc:null, bodyFont:'ser', showPage:true, showBrand:true,
+  ratio:'3:4', theme:'xuanzhi', acc:null, bodyFont:'ser', headFont:'ser',
+  showPage:true, showBrand:true,
   headerLines:2, signFooter:true, signWatermark:false, exportScale:2,
-  label:'', by:'', pages:[], firstH1:'', k:0.28, budget:1158
+  label:'', by:'', pages:[], firstH1:'', k:0.28, budget:1158, imgUrls:[], longH:1440
 };
 const imgCache = Object.create(null);
+const localImgs = Object.create(null);
 const $ = id => document.getElementById(id);
 const ta = $('mdInput'), measureInner = $('measureInner'), filmstrip = $('filmstrip');
 let rebuildRev = 0, lbIdx = 0, dragDepth = 0;
+let exporting = false, exportStop = false;
 
-const cardW = () => CARD_SIZE[state.ratio].w;
-const cardH = () => CARD_SIZE[state.ratio].h;
+const isLong = () => state.ratio === 'long';
+const cardW = () => isLong() ? 1080 : CARD_SIZE[state.ratio].w;
+const cardH = () => isLong() ? (state.longH || 1440) : CARD_SIZE[state.ratio].h;
 const contentW = () => cardW() - 2 - PAD_X * 2;
+const ratioName = () => isLong() ? '长图' : state.ratio;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const rgba = (hex,a) => { const n = parseInt(hex.slice(1),16);
   return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const basename = u => String(u).split(/[\\/]/).pop().replace(/[?#].*$/,'').toLowerCase();
 function toast(msg, type){
   const d = document.createElement('div');
   d.className = 'toast' + (type==='err' ? ' err' : '');
   d.textContent = msg; $('toastWrap').appendChild(d);
   setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0';
-    setTimeout(()=>d.remove(), 320); }, 2800);
+    setTimeout(()=>d.remove(), 320); }, 3400);
 }
 
 /* ================= 外部库加载兜底 ================= */
@@ -648,26 +708,30 @@ const libReady = (async ()=>{
   }
 })();
 
-/* ================= 字体分片预载（保证用字统一） ================= */
+/* ================= 字体分片预载 ================= */
 async function ensureFonts(){
   if(!document.fonts || !document.fonts.load) return;
   const extra = (state.label || '') + (state.by || '');
   const uniq = [...new Set((ta.value + extra).replace(/\s/g,'') + '0123456789/X·.第页共')].join('');
   const specs = [
-    '400 24px "Noto Serif SC"',
-    '700 32px "Noto Serif SC"',
-    '900 44px "Noto Serif SC"',
     '400 24px ' + BODY_FAM[state.bodyFont],
-    '700 24px ' + BODY_FAM[state.bodyFont]
+    '700 24px ' + BODY_FAM[state.bodyFont],
+    '700 32px ' + HEAD_FAM[state.headFont],
+    '900 44px ' + HEAD_FAM[state.headFont],
+    '700 21px "Noto Serif SC"'
   ];
   try{
     await Promise.all(specs.map(sp => document.fonts.load(sp, uniq)));
   }catch(e){ /* 单片失败容忍回退 */ }
 }
 
-/* ================= 本地图片路径解析 ================= */
+/* ================= 图片地址解析 ================= */
 function resolveSrc(u){
-  if(/^(data:|blob:|https?:|file:)/i.test(u)) return u;
+  if(/^(data:|blob:)/i.test(u)) return u;
+  if(/^https?:/i.test(u)) return u;
+  const key = basename(u);
+  if(localImgs[key]) return localImgs[key];
+  if(/^file:/i.test(u)) return u;
   if(location.protocol === 'file:'){
     const m = u.match(/^([A-Za-z]):[\\/](.*)$/);
     if(m) return 'file:///' + m[1] + ':/' + m[2].replace(/\\/g,'/');
@@ -675,6 +739,36 @@ function resolveSrc(u){
   }
   return u;
 }
+
+/* ================= 本地图片导入 ================= */
+function importImages(files){
+  const imgs = files.filter(f=>/^image\//.test(f.type));
+  if(!imgs.length){ toast('未识别到图片文件', 'err'); return; }
+  imgs.forEach(f=>{
+    const key = f.name.toLowerCase();
+    if(localImgs[key]) URL.revokeObjectURL(localImgs[key]);
+    localImgs[key] = URL.createObjectURL(f);
+    for(const u in imgCache) if(basename(u) === key) delete imgCache[u];
+  });
+  scheduleRebuild(0);
+  toast(`已导入 ${imgs.length} 张图片，正文中以 ![](${imgs[0].name}) 形式引用即可`);
+}
+function unresolvedLocalImgs(){
+  if(location.protocol !== 'file:') return [];
+  return state.imgUrls.filter(u=>{
+    if(/^(data:|blob:|https?:)/i.test(u)) return false;
+    if(localImgs[basename(u)]) return false;
+    return !!imgCache[u];
+  });
+}
+function localImgBlocked(){
+  const pend = unresolvedLocalImgs();
+  if(!pend.length) return false;
+  toast(`检测到 ${pend.length} 张未导入的本地图片（如「${basename(pend[0])}」），直接导出会被浏览器拦截。请点击编辑区「图片」按钮选择这些图片，或将图片文件直接拖入页面，导入后即可正常导出`, 'err');
+  return true;
+}
+$('btnImgs').addEventListener('click', ()=>$('imgInput').click());
+$('imgInput').addEventListener('change', e=>{ importImages([...e.target.files]); e.target.value = ''; });
 
 /* ================= 行内 Markdown 渲染 ================= */
 function inline(text){
@@ -717,7 +811,6 @@ function parseBlocks(src){
       i++;
       blocks.push({type:'code', lang, code: buf.join('\n')}); continue;
     }
-    /* 标题：完整保留 1~6 级层级 */
     m = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
     if(m){ blocks.push({type:'h' + m[1].length, text:m[2]}); i++; continue; }
     if(/^ {0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)){ blocks.push({type:'hr'}); i++; continue; }
@@ -810,20 +903,61 @@ function preloadImages(urls){
 function listHTML(b){
   const ordered = b.ordered, start = b.start || 1;
   let out = ordered ? '<ol>' : '<ul>';
-  b.items.forEach((it,k)=>{
+  let numIdx = 0;
+  b.items.forEach((it)=>{
     const lvl = it.indent >= 4 ? 'lv3' : (it.indent >= 2 ? 'lv2' : '');
-    const cls = [it.task !== null ? 'task' : '', lvl].filter(Boolean).join(' ');
+    const cls = [it.task !== null ? 'task' : '', it.cont ? 'cont' : '', lvl].filter(Boolean).join(' ');
     const ca = cls ? ` class="${cls}"` : '';
     const body = inline(it.text);
     if(it.task !== null){
       out += `<li${ca}><span class="chk">${it.task?'✓':''}</span><span>${body}</span></li>`;
-    } else if(ordered){
-      out += `<li${ca}><span class="onum">${start+k}.</span><span>${body}</span></li>`;
+      numIdx++;
+    } else if(ordered && !it.cont){
+      out += `<li${ca}><span class="onum">${start+numIdx}.</span><span>${body}</span></li>`;
+      numIdx++;
     } else {
       out += `<li${ca}><span>${body}</span></li>`;
+      if(!it.cont) numIdx++;
     }
   });
   return out + (ordered ? '</ol>' : '</ul>');
+}
+function quoteInnerHTML(text){
+  const lines = String(text).split('\n');
+  const out = []; const run = [];
+  const counters = {};
+  const flushRun = ()=>{
+    if(run.length){ out.push(run.map(l => inline(l)).join('<br>')); run.length = 0; }
+  };
+  lines.forEach(line => {
+    const m = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
+    if(!m){ run.push(line); return; }
+    flushRun();
+    const indent = m[1].length;
+    const lvl = indent >= 4 ? 3 : (indent >= 2 ? 2 : 1);
+    const ordered = /\d/.test(m[2][0]);
+    let body = m[3], task = null;
+    const t = body.match(/^\[([ xX])\]\s+(.*)$/);
+    if(t){ task = t[1] !== ' '; body = t[2]; }
+    for(const k in counters) if(+k > lvl) delete counters[k];
+    let marker = '';
+    const cls = ['ql'];
+    if(lvl > 1) cls.push('lv' + lvl);
+    if(task !== null){
+      cls.push('qtask');
+      marker = `<span class="qchk">${task?'✓':''}</span>`;
+      delete counters[lvl];
+    } else if(ordered){
+      cls.push('qol');
+      if(!(lvl in counters)) counters[lvl] = parseInt(m[2],10) || 1;
+      marker = `<span class="qm">${counters[lvl]++}.</span>`;
+    } else {
+      delete counters[lvl];
+    }
+    out.push(`<div class="${cls.join(' ')}">${marker}${inline(body)}</div>`);
+  });
+  flushRun();
+  return out.join('');
 }
 function tableHTML(b){
   let h = '<thead><tr>' + b.head.map(c=>'<th>'+inline(c)+'</th>').join('') + '</tr></thead><tbody>';
@@ -848,7 +982,7 @@ function blockToHTML(b){
     case 'h4': case 'h5': case 'h6':
       return headingHTML(b);
     case 'p':  return '<p>' + inline(b.text) + '</p>';
-    case 'quote': return '<blockquote>' + inline(b.text) + '</blockquote>';
+    case 'quote': return '<blockquote>' + quoteInnerHTML(b.text) + '</blockquote>';
     case 'hr': return '<div class="hrd"><i></i><b></b><i></i></div>';
     case 'list': return listHTML(b);
     case 'table': {
@@ -865,8 +999,8 @@ function blockToHTML(b){
       if(b._miss){
         const alt = esc(b.alt) || '图片';
         const hint = location.protocol === 'file:'
-          ? '图片未能加载 · 请检查引用路径是否正确'
-          : '图片未能加载 · 线上环境请使用相对路径（图片随网站部署）或网络图片';
+          ? '图片未能加载 · 请检查路径，或点击「图片」按钮导入该图片'
+          : '图片未能加载 · 请使用相对路径（图片随网站部署）、网络图片，或点击「图片」按钮导入';
         return `<figure class="imgf"><div class="missb"><span>『 ${alt} 』</span><em>${hint}</em></div></figure>`;
       }
       const fixed = b._w < contentW() - 40 ? ` style="width:${b._w}px"` : '';
@@ -881,7 +1015,7 @@ function blockToHTML(b){
 
 /* ================= 测量 ================= */
 function syncMeasureFont(){
-  $('measure').style.width = cardW() + 'px';   // 测量容器宽度与当前比例的卡片一致
+  $('measure').style.width = cardW() + 'px';
   measureInner.className = 'card-content ' + state.bodyFont;
 }
 function measureSeq(blocks, ...extra){
@@ -893,13 +1027,10 @@ function measureBlock(b){
   measureInner.innerHTML = blockToHTML(b);
   return measureInner.offsetHeight;
 }
-function measureText(t){
-  measureInner.innerHTML = '<p>' + inline(t) + '</p>';
-  return measureInner.offsetHeight;
-}
-function measureQuote(t){
-  measureInner.innerHTML = '<blockquote>' + inline(t) + '</blockquote>';
-  return measureInner.offsetHeight;
+function tableNat(head, rows){
+  measureInner.innerHTML = '<div class="tsc">' + blockToHTML({type:'table', head, rows}) + '</div>';
+  const el = measureInner.firstChild;
+  return {h: el.offsetHeight, w: el.offsetWidth};
 }
 
 /* ================= 几何预处理 ================= */
@@ -915,16 +1046,34 @@ function normalizeBlocks(blocks){
       } else b._miss = true;
     }
     if(b.type === 'table'){
-      measureInner.innerHTML = '<div class="tsc">' + blockToHTML({type:'table', head:b.head, rows:b.rows}) + '</div>';
-      const el = measureInner.firstChild;
-      const h = el.offsetHeight, w = el.offsetWidth;
-      const s = Math.min(1, (contentW() - 4) / w, (state.budget - 80) / h);
-      if(s < 1) b._scale = { h: Math.round(h * s), s: Math.round(s * 1000) / 1000 };
+      const nat = tableNat(b.head, b.rows);
+      const s = Math.min(1, (contentW() - 4) / nat.w);
+      b._nat = nat;
+      b._s0 = s;
+      if(s < 1) b._scale = { h: Math.round(nat.h * s), s: Math.round(s * 1000) / 1000 };
     }
   });
 }
+function makeTablePart(b, rows){
+  const nat = tableNat(b.head, rows);
+  const part = {type:'table', head:b.head, rows, _nat:nat, _s0:b._s0};
+  if(b._s0 < 1) part._scale = {h: Math.round(nat.h * b._s0), s: Math.round(b._s0 * 1000) / 1000};
+  return part;
+}
+function splitTableRows(b, budget, curBlocks){
+  const rows = b.rows;
+  if(!rows || rows.length < 2) return null;
+  let lo = 1, hi = rows.length - 1, best = 0;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(measureSeq(curBlocks, makeTablePart(b, rows.slice(0, mid))) <= budget){ best = mid; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  if(!best) return null;
+  return [makeTablePart(b, rows.slice(0, best)), makeTablePart(b, rows.slice(best))];
+}
 
-/* ================= 文本拆分（句子级 + 字符二分兜底） ================= */
+/* ================= 文本拆分（整页场景，页顶独立测量） ================= */
 function segmentText(t){
   const out = [];
   t.split('\n').forEach((line, idx)=>{
@@ -948,23 +1097,51 @@ function balanceCut(s, cut){
   }
   return Math.max(cut, 1);
 }
+/* ============ 行首禁则（标点安全切分） ============
+   跨页切分会人为制造"新块开头"：若切口后紧跟句号、逗号、右引号等
+   行首禁用标点，下一页首行将以标点开头（浏览器禁则管不到这里）。
+   规则：
+   - 优先延长切口，把标点并入前片（句子在前页完整收尾）——延长后
+     经实际渲染测量验证放得下才采用；
+   - 放不下则回退切口，让后片以普通字符开头；
+   - 回退时避免前片末尾悬置前引号/前括号（成对标点的前一个允许
+     出现在行首，符合排版惯例）；代码块不适用本规则。 */
+const NO_START_PUNCT = '，。、；：？！）〕］｝〉》」』】〙〗〟’”·…—～,.;:!?)]}%‰℃';
+const OPEN_PUNCT = '（〔［｛〈《「『【“‘([{';
+function isNoStart(ch){ return !!ch && NO_START_PUNCT.indexOf(ch) >= 0; }
+function punctSafeCut(text, cut, tryMeasure){
+  if(cut <= 0 || cut >= text.length || !isNoStart(text[cut])) return cut;
+  /* 尝试延长：吞掉切口处的行首禁用标点 */
+  let e = cut;
+  while(e < text.length && isNoStart(text[e])) e++;
+  if(!tryMeasure || tryMeasure(text.slice(0, e))) return e;
+  /* 回退：切点前移，使后片以普通字符开头 */
+  let r = cut;
+  while(r > 0 && isNoStart(text[r])) r--;
+  /* 前片末尾不悬置前引号/前括号 */
+  while(r > 0 && OPEN_PUNCT.indexOf(text[r-1]) >= 0) r--;
+  return r;
+}
+const measureTextH = t => { measureInner.innerHTML = '<p>' + inline(t) + '</p>'; return measureInner.offsetHeight; };
 function splitText(text, budget){
   const units = segmentText(text);
   const out = []; let cur = '';
   for(let ui = 0; ui < units.length; ui++){
     const u = units[ui];
     if(!cur.trim() && u === '\n') continue;
-    if(measureText(cur + u) <= budget){ cur += u; continue; }
+    if(measureTextH(cur + u) <= budget){ cur += u; continue; }
     if(cur.trim()){ out.push(cur.replace(/\n+$/,'')); cur = ''; ui--; continue; }
     if(u === '\n') continue;
-    if(measureText(u) <= budget){ out.push(u); cur = ''; continue; }
+    if(measureTextH(u) <= budget){ out.push(u); cur = ''; continue; }
     let lo = 1, hi = u.length, best = 0;
     while(lo <= hi){
       const mid = (lo + hi) >> 1;
-      if(measureText(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+      if(measureTextH(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
     }
     if(!best) return null;
-    const cut = Math.max(balanceCut(u, best), 1);
+    let cut = Math.max(balanceCut(u, best), 1);
+    cut = punctSafeCut(u, cut, t => measureTextH(t) <= budget);   // 标点安全切分
+    if(cut <= 0) return null;
     out.push(u.slice(0, cut));
     units[ui] = u.slice(cut);
     ui--;
@@ -973,87 +1150,7 @@ function splitText(text, budget){
   return out;
 }
 
-/* ================= 引用拆分（整页场景，含末片保护） ================= */
-function recutQuote(text, budget, minH){
-  const n = text.length;
-  if(n < 8) return Math.max(1, n >> 1);
-  let lo = 1, hi = n - 1, kLow = n - 1;
-  while(lo <= hi){
-    const mid = (lo + hi) >> 1;
-    if(measureQuote(text.slice(mid)) <= budget){ kLow = mid; hi = mid - 1; }
-    else lo = mid + 1;
-  }
-  let kA = kLow; lo = kLow; hi = n - 1;
-  while(lo <= hi){
-    const mid = (lo + hi) >> 1;
-    if(measureQuote(text.slice(0, mid)) <= budget){ kA = mid; lo = mid + 1; }
-    else hi = mid - 1;
-  }
-  let kB = kLow; lo = kLow; hi = kA;
-  while(lo <= hi){
-    const mid = (lo + hi) >> 1;
-    if(measureQuote(text.slice(mid)) >= minH){ kB = mid; lo = mid + 1; }
-    else hi = mid - 1;
-  }
-  let k = Math.min(kA, kB);
-  const kb = balanceCut(text, k);
-  if(kb >= 1 && kb < n && measureQuote(text.slice(0, kb)) <= budget &&
-     measureQuote(text.slice(kb)) <= budget) k = kb;
-  return Math.max(1, Math.min(k, n - 1));
-}
-function splitQuote(b, budget){
-  if(measureQuote(b.text) <= budget) return null;
-  const units = [];
-  b.text.split('\n').forEach((line, li)=>{
-    if(li > 0) units.push('\n');
-    if(!line) return;
-    const m = line.match(/[^。！？!?；;…]+[。！？!?；;…]+|[^。！？!?；;…]+$/g);
-    (m || [line]).forEach(s => units.push(s));
-  });
-  const pieces = []; let cur = '';
-  const pushCur = ()=>{
-    const st = cur.replace(/\n+$/,'');
-    pieces.push({t: st, tail: cur.slice(st.length)});
-    cur = '';
-  };
-  for(let i = 0; i < units.length; i++){
-    const u = units[i];
-    if(!cur.trim() && u === '\n') continue;
-    if(measureQuote(cur + u) <= budget){ cur += u; continue; }
-    if(cur.trim()){ pushCur(); i--; continue; }
-    if(u === '\n') continue;
-    if(measureQuote(u) <= budget){ cur = u; continue; }
-    let lo = 1, hi = u.length, best = 0;
-    while(lo <= hi){
-      const mid = (lo + hi) >> 1;
-      if(measureQuote(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
-    }
-    if(best < 4) return null;
-    const cut = Math.max(balanceCut(u, best), 1);
-    pieces.push({t: u.slice(0, cut), tail: ''});
-    units[i] = u.slice(cut);
-    i--;
-  }
-  if(cur.trim()) pushCur();
-  const MIN_QPIECE = 300;
-  if(pieces.length >= 2){
-    const last = pieces[pieces.length-1];
-    if(measureQuote(last.t) < MIN_QPIECE){
-      const prev = pieces[pieces.length-2];
-      const merged = prev.t + prev.tail + last.t;
-      if(measureQuote(merged) <= budget){
-        pieces.splice(pieces.length-2, 2, {t: merged, tail: ''});
-      } else {
-        const k = recutQuote(merged, budget, MIN_QPIECE);
-        pieces.splice(pieces.length-2, 2,
-          {t: merged.slice(0, k), tail: ''}, {t: merged.slice(k), tail: ''});
-      }
-    }
-  }
-  return pieces.length > 1 ? pieces.map(p => ({type:'quote', text: p.t})) : null;
-}
-
-/* ================= 页尾回填：只切"一片填页尾 + 其余整体续后" ================= */
+/* ================= 页尾回填（上下文测量版） ================= */
 function fillHead(text, budget, measureFn){
   const units = segmentText(text);
   let cur = '', curHas = false;
@@ -1069,64 +1166,108 @@ function fillHead(text, budget, measureFn){
       if(measureFn(u.slice(0, mid)) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
     }
     if(best < 4) return null;
-    const cut = Math.max(balanceCut(u, best), 1);
+    let cut = Math.max(balanceCut(u, best), 1);
+    cut = punctSafeCut(u, cut, t => measureFn(t) <= budget);      // 标点安全切分
+    if(cut <= 0) return null;
     return { head: u.slice(0, cut), rest: u.slice(cut) + units.slice(i + 1).join('') };
   }
   return null;
 }
-function trySplitHead(b, budget){
-  if(b.type === 'p'){
-    const r = fillHead(b.text, budget, measureText);
-    if(!r || !r.rest.trim()) return null;
-    return [{type:'p', text:r.head}, {type:'p', text:r.rest}];
+/* ============ 引用切分：严格按源文行对齐 ============
+   根因复盘：此前保留了"按句子/句中切分"的退化路径——当引用的下一个
+   源文行放不下页尾时，会把下一句的第一个可视行切进页底，形成
+   "上一句结束即分截、下一句首行悬在页底"的多余分截。
+   现规则：
+   - 页尾切分只按源文行对齐（二分查找能完整放下的最大行数），
+     两片均为完整引用框，页面底部绝无被裁切或悬置的行；
+   - 放不下完整一行 → 不切分，整个剩余引用移至下页（宁留少量空白，
+     不产生任何句中分截）；
+   - 行对齐切分放满后，剩余空间必然小于"下一行高度+新框框架高度"，
+     因此同页不可能再出现"引用框—间隙—碎片框"的多重分截；
+   - 句内切分仅保留给"单独一行超过一整页"的极端页顶场景（防死循环）。 */
+function splitQuoteByLines(cur, b, budget){
+  const lines = String(b.text).split('\n');
+  if(lines.length < 2) return null;
+  let lo = 1, hi = lines.length - 1, best = 0;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(measureSeq(cur, {type:'quote', text:lines.slice(0, mid).join('\n')}) <= budget){
+      best = mid; lo = mid + 1;
+    } else hi = mid - 1;
   }
+  if(best < 1) return null;
+  const head = lines.slice(0, best).join('\n').replace(/\n+$/,'');
+  const rest = lines.slice(best).join('\n').replace(/^\n+/,'');
+  if(!head.trim() || !rest.trim()) return null;
+  return [{type:'quote', text:head}, {type:'quote', text:rest}];
+}
+function trySplitHead(cur, b, budget){
+  /* 引用：仅按源文行对齐切分；放不下一整行则整体移至下页 */
+  if(b.type === 'quote'){
+    return splitQuoteByLines(cur, b, budget);
+  }
+  /* 段落：行级精确切分（上下文测量）；续片去头部换行避免顶部空行 */
+  if(b.type === 'p'){
+    const r = fillHead(b.text, budget,
+      t => measureSeq(cur, {type:'p', text:t}));
+    if(!r || !r.rest.trim() || !r.head.trim()) return null;
+    return [{type:'p', text:r.head}, {type:'p', text:r.rest.replace(/^\n+/,'')}];
+  }
+  /* 列表：① 能放下几个完整项就放几个；② 下一个项的文本可按"可视行"粒度
+     切分，其余以"无符号续行"（cont）接到下页，编号自动顺延 */
   if(b.type === 'list'){
     const items = b.items, start = b.start || 1;
     const mk = (arr, s0) => ({type:'list', ordered:b.ordered, items:arr, start:s0});
     let used = 0;
     for(let i = 0; i < items.length; i++){
-      if(measureBlock(mk(items.slice(0, i + 1), start)) <= budget){ used = i + 1; continue; }
-      break;
-    }
-    if(!used){
-      const it = items[0];
-      const buf = it.task !== null ? 110 : 60;
-      const r = fillHead(it.text, budget - buf, measureText);
-      if(!r || !r.rest.trim()) return null;
-      const first  = {indent:it.indent, ordered:it.ordered, text:r.head, task:it.task};
-      const second = {indent:it.indent, ordered:it.ordered, text:r.rest, task:null};
-      return [mk([first], start), mk([second].concat(items.slice(1)), b.ordered ? start + 1 : start)];
+      if(measureSeq(cur, mk(items.slice(0, i + 1), start)) <= budget){ used = i + 1; }
+      else break;
     }
     if(used >= items.length) return null;
-    return [mk(items.slice(0, used), start), mk(items.slice(used), b.ordered ? start + used : start)];
+    const it = items[used];
+    const measureItem = t => measureSeq(cur,
+      mk(items.slice(0, used).concat([Object.assign({}, it, {text:t})]), start));
+    const r = fillHead(it.text, budget, measureItem);
+    if(r && r.head.trim() && r.rest.trim()){
+      const first  = Object.assign({}, it, {text: r.head});
+      const second = Object.assign({}, it, {text: r.rest.replace(/^\n+/,''), task: null, cont: true});
+      return [mk(items.slice(0, used).concat([first]), start),
+              mk([second].concat(items.slice(used + 1)), start + used + 1)];
+    }
+    if(!used) return null;
+    return [mk(items.slice(0, used), start),
+            mk(items.slice(used), b.ordered ? start + used : start)];
   }
+  /* 代码块：整行回填，行内可切；续片标注「· 续 ·」 */
   if(b.type === 'code'){
     const lines = b.code.split('\n');
     let used = 0;
     for(let i = 0; i < lines.length; i++){
-      if(measureBlock({type:'code', lang:b.lang, code:lines.slice(0, i + 1).join('\n')}) <= budget){ used = i + 1; continue; }
-      break;
+      if(measureSeq(cur, {type:'code', lang:b.lang, code:lines.slice(0, i + 1).join('\n')}) <= budget){ used = i + 1; }
+      else break;
     }
+    if(used >= lines.length) return null;
     if(!used){
       const line = lines[0];
-      let lo = 1, hi = line.length, best = 1;
+      let lo = 1, hi = line.length, best = 0;
       while(lo <= hi){
         const mid = (lo + hi) >> 1;
-        if(measureBlock({type:'code', lang:b.lang, code:line.slice(0, mid)}) <= budget){ best = mid; lo = mid + 1; } else hi = mid - 1;
+        if(measureSeq(cur, {type:'code', lang:b.lang, code:line.slice(0, mid)}) <= budget){ best = mid; lo = mid + 1; }
+        else hi = mid - 1;
       }
+      if(!best || (best >= line.length && lines.length === 1)) return null;
       const restCode = line.slice(best) + (lines.length > 1 ? '\n' + lines.slice(1).join('\n') : '');
       if(!restCode.trim()) return null;
       return [{type:'code', lang:b.lang, code:line.slice(0, best)},
               {type:'code', lang:b.lang, cont:true, code:restCode}];
     }
-    if(used >= lines.length) return null;
     return [{type:'code', lang:b.lang, code:lines.slice(0, used).join('\n')},
             {type:'code', lang:b.lang, cont:true, code:lines.slice(used).join('\n')}];
   }
   return null;
 }
 
-/* ================= 整页拆分（空页仍放不下时使用） ================= */
+/* ================= 整页拆分（块本身超过一整页时，页顶场景） ================= */
 function splitCode(b, budget){
   const lines = b.code.split('\n');
   const pieces = []; let cur = [];
@@ -1149,18 +1290,29 @@ function splitCode(b, budget){
   return pieces.length > 1 ? pieces : null;
 }
 function splitList(b, budget){
-  const items = b.items, ordered = b.ordered, start = b.start || 1;
+  const items = b.items.slice(), ordered = b.ordered, start = b.start || 1;
   const mk = (arr, s0) => ({type:'list', ordered, items: arr, start: s0});
-  const pieces = []; let cur = [], curStart = start, consumed = 0;
+  const pieces = []; let cur = [], curStart = start, realPlaced = 0;
   for(let i = 0; i < items.length; i++){
-    const test = cur.concat(items[i]);
-    if(measureBlock(mk(test, curStart)) <= budget){ cur = test; consumed++; continue; }
-    if(cur.length){ pieces.push(mk(cur, curStart)); curStart = start + consumed; cur = [items[i]]; consumed++; continue; }
     const it = items[i];
+    const test = cur.concat(it);
+    if(measureBlock(mk(test, curStart)) <= budget - 4){
+      cur = test;
+      if(!it.cont) realPlaced++;
+      continue;
+    }
+    if(cur.length){
+      pieces.push(mk(cur, curStart));
+      curStart = start + realPlaced;
+      cur = [it];
+      if(!it.cont) realPlaced++;
+      continue;
+    }
     const buf = it.task !== null ? 110 : 60;
     const sp = splitText(it.text, budget - buf);
     if(sp && sp.length > 1){
-      const newItems = sp.map((t,k)=>({ indent:it.indent, ordered:it.ordered, text:t, task: k===0 ? it.task : null }));
+      const newItems = sp.map((t,k)=>Object.assign({}, it,
+        {text:t, task: k===0 ? it.task : null, cont: k>0 || !!it.cont}));
       items.splice(i, 1, ...newItems); i--; continue;
     }
     return null;
@@ -1174,44 +1326,97 @@ function trySplit(b, budget){
     const sp = splitText(b.text, budget);
     parts = sp && sp.map(t=>({type:'p', text:t}));
   }
-  else if(b.type === 'quote') parts = splitQuote(b, budget);
+  else if(b.type === 'quote'){
+    /* 页顶超长引用：优先按源文行对齐切分 */
+    parts = splitQuoteByLines([], b, budget);
+    if(!parts){
+      /* 极端退化：单独一行超过一整页，才允许行内切分（防死循环）；
+         切口经标点安全处理，续片不以标点开头 */
+      const r = fillHead(b.text, budget, t => measureBlock({type:'quote', text:t}));
+      if(r && r.head.trim() && r.rest.trim()){
+        parts = [{type:'quote', text:r.head.replace(/\n+$/,'')},
+                 {type:'quote', text:r.rest.replace(/^\n+/,'')}];
+      }
+    }
+  }
   else if(b.type === 'code') parts = splitCode(b, budget);
   else if(b.type === 'list') parts = splitList(b, budget);
   return (parts && parts.length > 1) ? parts : null;
 }
-function minFill(t){ return t === 'code' ? 250 : (t === 'list' ? 170 : 150); }
+function minFill(t){ return t === 'code' ? 100 : (t === 'list' ? 110 : (t === 'quote' ? 90 : 60)); }
 
-/* ================= 分页引擎 ================= */
+/* ================= 分页引擎（长图模式不使用） ================= */
 function paginate(blocks){
   const budget = state.budget;
   const pages = []; let cur = []; let curH = 0;
   const queue = blocks.slice();
   const flush = ()=>{ if(cur.length) pages.push(cur); cur = []; curH = 0; };
   let guard = 0;
-  while(queue.length && guard++ < 9000){
+  while(queue.length && guard++ < 12000){
     const b = queue[0];
+    /* 分割线不可位于页顶 */
     if(b.type === 'hr' && cur.length === 0){ queue.shift(); continue; }
+    /* 一级标题强制另起一页（位于页面开头） */
+    if(b.type === 'h1' && cur.length > 0){ flush(); continue; }
     const h = measureSeq(cur, b);
     if(h <= budget){
-      if(/^h[1-6]$/.test(b.type) && cur.length && queue.length > 1){
-        const after = budget - h, nxt = queue[1];
-        const ok = after >= ORPHAN ||
-                   (!SPLITTABLE.has(nxt.type) && measureSeq(cur, b, nxt) <= budget);
+      /* 二~六级标题页底规则：其后内容至少一行能同页放下即可 */
+      if(/^h[2-6]$/.test(b.type) && cur.length && queue.length > 1){
+        let nxt = queue[1];
+        const lead = [b];
+        if(nxt.type === 'hr' && queue.length > 2){ lead.push(nxt); nxt = queue[2]; }
+        let ok = measureSeq(cur, ...lead, nxt) <= budget;
+        if(!ok && SPLITTABLE.has(nxt.type)){
+          ok = !!trySplitHead(cur.concat(lead), nxt, budget);
+        }
         if(!ok){ flush(); continue; }
       }
       cur.push(b); curH = h; queue.shift(); continue;
     }
     if(cur.length === 0){
+      if(b.type === 'table'){
+        const parts = splitTableRows(b, budget, []);
+        if(parts){ queue.shift(); queue.unshift(parts[1], parts[0]); continue; }
+      }
       const parts = trySplit(b, budget);
       queue.shift();
       if(parts){ for(let i = parts.length - 1; i >= 0; i--) queue.unshift(parts[i]); continue; }
       pages.push([b]); continue;
     }
-    if(b.type === 'quote'){ flush(); continue; }
     const remain = budget - curH;
+    /* ===== 图片：原尺寸放不下页尾时，按比例收缩填入 ===== */
+    if(b.type === 'img'){
+      if(!b._miss && b._w && remain >= 340){
+        let lo = 0.42, hi = 1, best = 0;
+        for(let it = 0; it < 8; it++){
+          const mid = (lo + hi) / 2;
+          const cand = {type:'img', alt:b.alt, url:b.url, _miss:false,
+            _w:Math.round(b._w * mid), _h2:Math.round(b._h2 * mid)};
+          if(measureSeq(cur, cand) <= budget){ best = mid; lo = mid; } else hi = mid;
+        }
+        if(best > 0){
+          const cand = {type:'img', alt:b.alt, url:b.url, _miss:false,
+            _w:Math.round(b._w * best), _h2:Math.round(b._h2 * best)};
+          cur.push(cand); curH = measureSeq(cur); queue.shift(); continue;
+        }
+      }
+      flush(); continue;
+    }
+    /* ===== 表格：仅在篇幅超过 1 页时才跨页 ===== */
+    if(b.type === 'table'){
+      const wholeH = measureBlock(b);
+      if(wholeH <= budget){ flush(); continue; }
+      if(remain >= 150){
+        const parts = splitTableRows(b, budget, cur);
+        if(parts){ queue.shift(); queue.unshift(parts[1], parts[0]); continue; }
+      }
+      flush(); continue;
+    }
+    /* ===== 段落 / 引用 / 列表 / 代码：页尾回填（上下文测量） =====
+       引用仅按源文行对齐切分（无句中分截、无碎片框） */
     let parts = null;
     if(remain >= minFill(b.type) && SPLITTABLE.has(b.type)){
-      parts = trySplitHead(b, remain);
+      parts = trySplitHead(cur, b, budget);
     }
     if(parts){
       queue.shift();
@@ -1231,33 +1436,56 @@ function applyAccent(card){
   card.style.setProperty('--quotebg', rgba(acc, .06));
   card.style.setProperty('--markbg', rgba(acc, .17));
 }
-/* 署名水印：网格尺寸按卡片宽高动态计算，保证任何比例下正文区四角均被覆盖 */
+const _wmCtx = (()=>{ try{ return document.createElement('canvas').getContext('2d'); }catch(e){ return null; } })();
+function wmBottomFor(text){
+  if(!_wmCtx) return 14;
+  try{
+    _wmCtx.font = '900 230px "Noto Serif SC","Songti SC","SimSun",serif';
+    const m = _wmCtx.measureText(text);
+    if(m.fontBoundingBoxAscent == null || m.fontBoundingBoxDescent == null ||
+       m.actualBoundingBoxDescent == null) return 14;
+    const halfLead = (230 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
+    const inkBottom = halfLead + m.fontBoundingBoxAscent + m.actualBoundingBoxDescent;
+    return Math.max(0, Math.round((230 - inkBottom) * 10) / 10);
+  }catch(e){ return 14; }
+}
 function watermarkHTML(){
   if(!state.signWatermark || !state.by) return '';
   const name = esc(state.by);
   const cols = [...state.by].length > 8 ? 2 : 3;
-  const bw = cardW(), bh = cardH() - 280;
+  const bw = cardW(), bh = Math.max(600, cardH() - 280);
+  const rows = Math.max(10, Math.min(160, Math.round(bh / 240)));
   const gw = Math.ceil(bw * 0.94 + bh * 0.39) + 80;
   const gh = Math.ceil(bw * 0.39 + bh * 0.94) + 80;
-  let rows = '';
-  for(let r = 0; r < 10; r++){
-    rows += `<div class="wmrow${r % 2 ? ' odd' : ''}">` +
+  let html = '';
+  for(let r = 0; r < rows; r++){
+    html += `<div class="wmrow${r % 2 ? ' odd' : ''}">` +
       `<span class="wmtxt">${name}</span>`.repeat(cols) + '</div>';
   }
-  return `<div class="wmlayer"><div class="wmgrid" style="width:${gw}px;height:${gh}px;margin:${-Math.round(gh/2)}px 0 0 ${-Math.round(gw/2)}px">${rows}</div></div>`;
+  return `<div class="wmlayer"><div class="wmgrid" style="width:${gw}px;height:${gh}px;margin:${-Math.round(gh/2)}px 0 0 ${-Math.round(gw/2)}px">${html}</div></div>`;
 }
 function chrome(label, idx, total){
+  const long = isLong();
   const brand = state.showBrand ? '<span class="chr">SHIYE · 拾页排印</span>' : '';
-  const pg = state.showPage
+  const site = state.showBrand
+    ? '<span class="fsite"><span class="fsn">图文转分页多图或长图</span><span class="fsu">https://masteryuten.github.io/markdown2pics/</span></span>'
+    : '';
+  const pg = (state.showPage && !long)
     ? `<i class="fl"></i><span class="pg">${idx}<em>/${total}</em></span><i class="fl"></i>` : '';
   const by = (state.by && state.signFooter) ? esc(state.by) : '';
+  const wmNum = long ? ''
+    : `<div class="wm" style="bottom:${-wmBottomFor(String(idx).padStart(2,'0'))}px">${String(idx).padStart(2,'0')}</div>`;
   const lcls = 'chlt' + (state.headerLines === 1 ? ' l1' : '');
   return `<div class="chd"><span class="chl"><i class="cdot"></i><span class="${lcls}">${esc(label)}</span></span>${brand}</div>` +
-         `<div class="wm">${String(idx).padStart(2,'0')}</div>` +
-         watermarkHTML() +
-         `<div class="cft"><span class="fby">${by}</span><span class="fpg">${pg}</span><span></span></div>`;
+         wmNum + watermarkHTML() +
+         `<div class="cft"><span class="fby">${by}</span><span class="fpg">${pg}</span>${site}</div>`;
 }
 function computeScale(){
+  if(isLong()){
+    const w = window.innerWidth <= 960 ? window.innerWidth * 0.82 : 330;
+    state.k = w / 1080;
+    return;
+  }
   const W0 = cardW(), H0 = cardH();
   const landscape = W0 > H0;
   if(window.innerWidth <= 960){
@@ -1282,6 +1510,7 @@ function buildEmpty(){
 }
 function renderPages(){
   computeScale();
+  filmstrip.classList.toggle('longscroll', isLong());
   filmstrip.innerHTML = '';
   const pages = state.pages;
   if(!pages.length){ filmstrip.appendChild(buildEmpty()); updateStats(); return; }
@@ -1299,13 +1528,16 @@ function renderPages(){
     card.style.width = cardW() + 'px'; card.style.height = cardH() + 'px';
     card.style.transform = 'scale(' + k + ')';
     applyAccent(card);
+    card.style.setProperty('--hf', HEAD_FAM[state.headFont]);
     card.innerHTML = chrome(label, i + 1, pages.length) +
       '<div class="card-content ' + state.bodyFont + '">' +
       bl.map(blockToHTML).join('') + '</div>';
     slot.appendChild(card); cell.appendChild(slot);
     const cap = document.createElement('div');
     cap.className = 'cap';
-    cap.textContent = `第 ${i+1} 页 · 共 ${pages.length} 页 · 点击放大`;
+    cap.textContent = isLong()
+      ? `长图 · 高 ${Math.round(cardH())}px · 点击放大（滚轮/双指缩放 · 拖拽/方向键平移）`
+      : `第 ${i+1} 页 · 共 ${pages.length} 页 · 点击放大`;
     cell.appendChild(cap);
     cell.addEventListener('click', ()=>openLB(i));
     filmstrip.appendChild(cell);
@@ -1314,16 +1546,16 @@ function renderPages(){
 }
 function updateStats(){
   const n = ta.value.replace(/\s/g,'').length;
-  $('stat').textContent = `${n} 字 · ${state.pages.length} 页 · ${state.ratio}`;
+  $('stat').textContent = `${n} 字 · ${state.pages.length} 页 · ${ratioName()}`;
 }
 
 /* ================= 重建流程 ================= */
 async function rebuild(){
   const rev = ++rebuildRev;
   syncMeasureFont();
-  state.budget = cardH() - 2 - PAD_T - PAD_B;
+  state.budget = isLong() ? 1e6 : cardH() - 2 - PAD_T - PAD_B;
   const text = ta.value;
-  if(!text.trim()){ state.pages = []; state.firstH1=''; renderPages(); return; }
+  if(!text.trim()){ state.pages = []; state.firstH1=''; state.imgUrls=[]; renderPages(); return; }
   const blocks = parseBlocks(text);
   state.firstH1 = '';
   const h1 = blocks.find(b=>b.type==='h1');
@@ -1331,10 +1563,18 @@ async function rebuild(){
   if(blocks.length && blocks[0].type === 'h1') blocks[0]._lead = true;
   await ensureFonts();
   if(rev !== rebuildRev) return;
-  await preloadImages(collectUrls(blocks));
+  const urls = collectUrls(blocks);
+  state.imgUrls = urls;
+  await preloadImages(urls);
   if(rev !== rebuildRev) return;
   normalizeBlocks(blocks);
-  state.pages = paginate(blocks);
+  if(isLong()){
+    measureInner.innerHTML = blocks.map(blockToHTML).join('');
+    state.longH = measureInner.offsetHeight + PAD_T + PAD_B + 2;
+    state.pages = [blocks];
+  } else {
+    state.pages = paginate(blocks);
+  }
   if(rev !== rebuildRev) return;
   renderPages();
 }
@@ -1345,39 +1585,153 @@ function scheduleRebuild(delay){
 }
 
 /* ================= 放大预览 ================= */
-const lb = $('lightbox');
+const lb = $('lightbox'), lbStage = $('lbStage');
+let pz = null;
+function pzClampApply(){
+  const dw = pz.W0 * pz.s, dh = pz.H0 * pz.s;
+  if(dw <= pz.availW) pz.x = (pz.availW - dw) / 2;
+  else pz.x = Math.min(0, Math.max(pz.availW - dw, pz.x));
+  if(dh <= pz.availH) pz.y = (pz.availH - dh) / 2;
+  else pz.y = Math.min(0, Math.max(pz.availH - dh, pz.y));
+  pz.holder.style.transform = `translate(${pz.x}px,${pz.y}px) scale(${pz.s})`;
+}
+function pzZoomAt(px, py, factor){
+  const ns = Math.min(pz.maxS, Math.max(pz.minS, pz.s * factor));
+  if(ns === pz.s) return;
+  const cx = (px - pz.x) / pz.s, cy = (py - pz.y) / pz.s;
+  pz.s = ns;
+  pz.x = px - cx * ns; pz.y = py - cy * ns;
+  pzClampApply();
+}
+lbStage.addEventListener('wheel', e=>{
+  if(!pz) return;
+  e.preventDefault();
+  const r = lbStage.getBoundingClientRect();
+  pzZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1/1.15);
+}, {passive:false});
+const pzPts = new Map(); let pzLastDist = 0, pzLastMid = null;
+lbStage.addEventListener('pointerdown', e=>{
+  if(!pz) return;
+  e.preventDefault();
+  lbStage.setPointerCapture(e.pointerId);
+  pzPts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pzPts.size === 2){
+    const [a,b] = [...pzPts.values()];
+    pzLastDist = Math.hypot(a.x-b.x, a.y-b.y);
+    pzLastMid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+  }
+});
+lbStage.addEventListener('pointermove', e=>{
+  if(!pz || !pzPts.has(e.pointerId)) return;
+  e.preventDefault();
+  const prev = pzPts.get(e.pointerId);
+  pzPts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pzPts.size === 1){
+    pz.x += e.clientX - prev.x;
+    pz.y += e.clientY - prev.y;
+    pzClampApply();
+  } else if(pzPts.size === 2 && pzLastDist){
+    const [a,b] = [...pzPts.values()];
+    const d = Math.hypot(a.x-b.x, a.y-b.y);
+    const mid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+    const r = lbStage.getBoundingClientRect();
+    pzZoomAt(mid.x - r.left, mid.y - r.top, d / pzLastDist);
+    pz.x += mid.x - pzLastMid.x;
+    pz.y += mid.y - pzLastMid.y;
+    pzClampApply();
+    pzLastDist = d; pzLastMid = mid;
+  }
+});
+const pzUp = e=>{ pzPts.delete(e.pointerId); pzLastDist = 0; pzLastMid = null; };
+lbStage.addEventListener('pointerup', pzUp);
+lbStage.addEventListener('pointercancel', pzUp);
+lbStage.addEventListener('dragstart', e=>{ if(pz) e.preventDefault(); });
+
 function openLB(i){
   const n = state.pages.length;
   if(!n) return;
   lbIdx = Math.max(0, Math.min(n - 1, i));
-  const k2 = Math.min((window.innerWidth - 40) / cardW(), (window.innerHeight - 160) / cardH());
   const src = filmstrip.querySelectorAll('.card')[lbIdx];
   if(!src) return;
-  const stage = $('lbStage');
-  stage.innerHTML = '';
-  stage.style.width = Math.round(cardW() * k2) + 'px';
-  stage.style.height = Math.round(cardH() * k2) + 'px';
+  lbStage.innerHTML = '';
+  if(isLong()){
+    lbStage.classList.add('panmode');
+    const availW = Math.max(280, window.innerWidth - 36);
+    const availH = Math.max(280, window.innerHeight - 140);
+    lbStage.style.width = availW + 'px';
+    lbStage.style.height = availH + 'px';
+    const holder = document.createElement('div');
+    holder.className = 'panholder';
+    holder.style.width = cardW() + 'px';
+    holder.style.height = cardH() + 'px';
+    const clone = src.cloneNode(true);
+    clone.style.transform = 'none';
+    holder.appendChild(clone);
+    lbStage.appendChild(holder);
+    const minS = Math.min(availW / cardW(), availH / cardH());
+    pz = {
+      holder, W0: cardW(), H0: cardH(), availW, availH,
+      minS, maxS: availW / cardW(),
+      s: minS, x: 0, y: 0
+    };
+    pzClampApply();
+    $('lbIdx').textContent = '长图';
+    $('lbPrev').style.visibility = 'hidden';
+    $('lbNext').style.visibility = 'hidden';
+    $('lbHint').textContent = '滚轮缩放 · 拖拽或方向键平移（Shift 加速）';
+    lb.classList.add('open');
+    return;
+  }
+  lbStage.classList.remove('panmode');
+  pz = null;
+  const k2 = Math.min((window.innerWidth - 40) / cardW(), (window.innerHeight - 160) / cardH());
+  lbStage.style.width = Math.round(cardW() * k2) + 'px';
+  lbStage.style.height = Math.round(cardH() * k2) + 'px';
   const clone = src.cloneNode(true);
   clone.style.transform = 'scale(' + k2 + ')';
-  stage.appendChild(clone);
+  lbStage.appendChild(clone);
   $('lbIdx').textContent = (lbIdx + 1) + ' / ' + n;
   $('lbPrev').style.visibility = lbIdx === 0 ? 'hidden' : 'visible';
   $('lbNext').style.visibility = lbIdx === n - 1 ? 'hidden' : 'visible';
+  $('lbHint').textContent = '';
   lb.classList.add('open');
 }
-function closeLB(){ lb.classList.remove('open'); }
+function closeLB(){
+  lb.classList.remove('open');
+  pz = null;
+  lbStage.classList.remove('panmode');
+}
 $('lbClose').addEventListener('click', closeLB);
 lb.addEventListener('click', e=>{ if(e.target === lb) closeLB(); });
 $('lbPrev').addEventListener('click', ()=>openLB(lbIdx - 1));
 $('lbNext').addEventListener('click', ()=>openLB(lbIdx + 1));
 document.addEventListener('keydown', e=>{
   if(!lb.classList.contains('open')) return;
-  if(e.key === 'Escape') closeLB();
+  if(e.key === 'Escape'){ closeLB(); return; }
+  if(pz){
+    const step = e.shiftKey ? 220 : 70;
+    let used = true;
+    if(e.key === 'ArrowLeft') pz.x += step;
+    else if(e.key === 'ArrowRight') pz.x -= step;
+    else if(e.key === 'ArrowUp') pz.y += step;
+    else if(e.key === 'ArrowDown') pz.y -= step;
+    else used = false;
+    if(used){ e.preventDefault(); pzClampApply(); }
+    return;
+  }
   if(e.key === 'ArrowLeft') openLB(lbIdx - 1);
   if(e.key === 'ArrowRight') openLB(lbIdx + 1);
 });
+window.addEventListener('resize', ()=>{
+  clearTimeout(window.__rz);
+  window.__rz = setTimeout(()=>{
+    const wasOpen = lb.classList.contains('open');
+    renderPages();
+    if(wasOpen && isLong() && state.pages.length) openLB(lbIdx);
+  }, 200);
+});
 
-/* ================= 导出 ================= */
+/* ================= 导出（支持中途停止） ================= */
 function fileBase(){
   return (state.label || state.firstH1 || '拾页图卡').replace(/[\\/:*?"<>|\s]+/g,'').slice(0,20) || '拾页图卡';
 }
@@ -1389,17 +1743,26 @@ function saveBlob(blob, name){
 function exportErrToast(e){
   if(e && (e.name === 'SecurityError' || /taint/i.test(e.message || '')))
     toast(location.protocol === 'file:'
-      ? '导出受阻：直接双击打开网页时，浏览器禁止读取本地图片像素。可通过本地服务器（如 VS Code Live Server）打开本页面，相对路径图片即可正常导出'
-      : '导出受阻：页面中存在跨域且不允许读取的图片。请将图片放入网站目录以相对路径引用，或更换为允许跨域的图床', 'err');
+      ? '导出受阻：页面中存在未导入的本地图片，浏览器禁止读取其像素。请点击编辑区「图片」按钮（或直接把图片文件拖入页面）导入这些图片后重试，无需本地服务器'
+      : '导出受阻：页面中存在跨域且不允许读取的图片。请将图片放入网站目录以相对路径引用，更换为允许跨域的图床，或点击「图片」按钮直接导入', 'err');
   else toast('导出失败：' + (e && e.message || e), 'err');
 }
 async function rasterize(i){
   const card = filmstrip.querySelectorAll('.card')[i];
   const bg = getComputedStyle(card).backgroundColor;
+  let s = state.exportScale;
+  const lim = Math.min(
+    16384 / Math.max(cardW(), cardH()),
+    Math.sqrt(130e6 / (cardW() * cardH()))
+  );
+  if(lim < s){
+    s = Math.max(0.5, Math.floor(lim * 20) / 20);
+    toast(`图片尺寸较大，本次导出清晰度已自动调整为 ${s}×`);
+  }
   return html2canvas(card, {
-    scale: state.exportScale, useCORS: true, backgroundColor: bg, logging: false,
+    scale: s, useCORS: true, backgroundColor: bg, logging: false,
     width: cardW(), height: cardH(),
-    windowWidth: cardW() + 64, windowHeight: cardH() + 64,
+    windowWidth: cardW() + 64, windowHeight: Math.min(cardH() + 64, 20000),
     onclone: d => {
       const st = d.createElement('style');
       st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
@@ -1416,49 +1779,87 @@ async function rasterize(i){
     }
   });
 }
+function exportUIReset(){
+  exporting = false; exportStop = false;
+  const btn = $('btnExport');
+  btn.disabled = false;
+  btn.classList.remove('stopbtn');
+  btn.textContent = '导出图片';
+}
 async function downloadPage(i){
+  if(exporting){ toast('批量导出进行中，请先停止或等待完成', 'err'); return; }
+  if(localImgBlocked()) return;
   await libReady;
   if(typeof html2canvas === 'undefined'){ toast('截图组件未能加载，请检查网络后刷新', 'err'); return; }
-  toast('正在生成第 ' + (i+1) + ' 页…');
+  toast('正在生成' + (isLong() ? '长图' : '第 ' + (i+1) + ' 页') + '…');
   try{
     await ensureFonts();
     const canvas = await rasterize(i);
     const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
-    saveBlob(blob, `${fileBase()}-第${i+1}页-共${state.pages.length}页.png`);
-    toast('已保存第 ' + (i+1) + ' 页图片');
+    saveBlob(blob, `${fileBase()}-${isLong() ? '长图' : '第'+(i+1)+'页-共'+state.pages.length+'页'}.png`);
+    toast('已保存图片');
   }catch(e){ console.error(e); exportErrToast(e); }
 }
 $('lbDown').addEventListener('click', ()=>downloadPage(lbIdx));
 $('btnExport').addEventListener('click', async ()=>{
+  const btn = $('btnExport');
+  if(exporting){
+    exportStop = true;
+    btn.textContent = '正在停止…';
+    return;
+  }
   const n = state.pages.length;
   if(!n){ toast('请先输入内容', 'err'); return; }
-  const btn = $('btnExport');
-  btn.disabled = true;
-  btn.textContent = '准备中…';
-  await libReady;
-  if(typeof html2canvas === 'undefined'){
-    btn.disabled = false; btn.textContent = '导出图片';
-    toast('截图组件未能加载，请检查网络后刷新', 'err'); return;
-  }
+  if(localImgBlocked()) return;
+  exporting = true; exportStop = false;
+  btn.disabled = false;
+  btn.classList.add('stopbtn');
+  btn.textContent = '停止导出';
+  let done = 0;
+  let aborted = false;
+  let usedZip = false;
   try{
-    await ensureFonts();
-    const zip = (typeof JSZip !== 'undefined') ? new JSZip() : null;
-    for(let i = 0; i < n; i++){
-      btn.textContent = `导出中 ${i+1}/${n}`;
-      const canvas = await rasterize(i);
-      const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
-      const name = `${fileBase()}-第${i+1}页-共${n}页.png`;
-      if(zip) zip.file(name, blob);
-      else { saveBlob(blob, name); await sleep(350); }
+    await libReady;
+    if(typeof html2canvas === 'undefined'){
+      toast('截图组件未能加载，请检查网络后刷新', 'err');
+    } else {
+      await ensureFonts();
+      const zip = (typeof JSZip !== 'undefined' && n > 1) ? new JSZip() : null;
+      usedZip = !!zip;
+      let i = 0;
+      for(; i < n; i++){
+        if(exportStop) break;
+        btn.textContent = `停止导出（${i+1}/${n}）`;
+        const canvas = await rasterize(i);
+        if(exportStop) break;
+        const blob = await new Promise(r=>canvas.toBlob(r, 'image/png'));
+        if(exportStop) break;
+        const name = `${fileBase()}-${isLong() ? '长图' : '第'+(i+1)+'页-共'+n+'页'}.png`;
+        if(zip) zip.file(name, blob);
+        else { saveBlob(blob, name); await sleep(350); }
+        done++;
+      }
+      aborted = exportStop;
+      if(!aborted && zip){
+        btn.textContent = '停止导出（打包中…）';
+        const b = await zip.generateAsync({type:'blob'});
+        if(exportStop){ aborted = true; }
+        else saveBlob(b, `${fileBase()}-共${n}页.zip`);
+      }
+      if(aborted){
+        toast(usedZip
+          ? `已停止导出（已处理 ${done}/${n} 页，未生成压缩包）`
+          : `已停止导出（已保存 ${done}/${n} 页图片）`);
+      } else if(zip){
+        toast(`已导出 ${n} 张图片（已打包为 zip）`);
+      } else {
+        toast('已导出图片');
+      }
     }
-    if(zip){
-      btn.textContent = '打包中…';
-      const b = await zip.generateAsync({type:'blob'});
-      saveBlob(b, `${fileBase()}-共${n}页.zip`);
-    }
-    toast(`已导出 ${n} 张图片（${state.exportScale}× 清晰度）` + (zip ? '（已打包为 zip）' : ''));
   }catch(e){ console.error(e); exportErrToast(e); }
-  btn.disabled = false; btn.textContent = '导出图片';
+  finally{
+    exportUIReset();
+  }
 });
 
 /* ================= 控件绑定 ================= */
@@ -1470,9 +1871,9 @@ function bindSeg(id, fn){
     fn(b.dataset.v);
   });
 }
-/* 比例选择器含上下两行，bindSeg 以容器为委托根，跨行同样单选 */
 bindSeg('segRatio', v=>{ state.ratio = v; scheduleRebuild(0); });
 bindSeg('segScale', v=>{ state.exportScale = +v; });
+bindSeg('segHFont', v=>{ state.headFont = v; scheduleRebuild(0); });
 bindSeg('segFont', v=>{ state.bodyFont = v; scheduleRebuild(0); });
 bindSeg('segHLines', v=>{ state.headerLines = +v; renderPages(); });
 $('segSign').addEventListener('click', e=>{
@@ -1518,12 +1919,11 @@ ta.addEventListener('keydown', e=>{
     scheduleRebuild(600);
   }
 });
-window.addEventListener('resize', ()=>{ clearTimeout(window.__rz); window.__rz = setTimeout(renderPages, 200); });
 if(document.fonts && document.fonts.addEventListener){
   document.fonts.addEventListener('loadingdone', ()=>scheduleRebuild(80));
 }
 
-/* ================= 原稿保存（.md / .txt 可选） ================= */
+/* ================= 原稿保存 ================= */
 function draftName(){
   return (state.label || state.firstH1 || '拾页原稿').replace(/[\\/:*?"<>|\s]+/g,'').slice(0,24) || '拾页原稿';
 }
@@ -1571,13 +1971,11 @@ window.addEventListener('dragleave', ()=>{ if(--dragDepth <= 0){ dragDepth = 0; 
 window.addEventListener('drop', e=>{
   e.preventDefault(); dragDepth = 0; $('dropmask').classList.remove('show');
   const files = [...e.dataTransfer.files];
+  const imgs = files.filter(f=>/^image\//.test(f.type));
+  if(imgs.length) importImages(imgs);
   const md = files.find(f=>/\.(md|markdown|txt)$/i.test(f.name) || (f.type && f.type.startsWith('text')));
   if(md){ handleFile(md); return; }
-  if(files.some(f=>/^image\//.test(f.type))){
-    toast('本地图片请在正文中以路径引用，如 ![](./images/cover.jpg)');
-    return;
-  }
-  if(files.length) toast('请拖入 .md / .txt 文件', 'err');
+  if(!imgs.length && files.length) toast('请拖入 .md / .txt 文件或图片文件', 'err');
 });
 $('btnClear').addEventListener('click', ()=>{
   ta.value = ''; scheduleRebuild(0);
@@ -1638,6 +2036,11 @@ const SAMPLE = [
 '- 背景音乐不盖过说话声',
 '',
 '> 消耗的是体力，恢复的是心力。',
+'> 我的周末原则有三条：',
+'> 1. 不安排超过两个外出项目',
+'> 2. 至少留一段完整的空白时间',
+'> 3. - 不刷短视频',
+'>    - 不看工作消息',
 '',
 '## 三、夜晚：给下周铺路',
 '',
