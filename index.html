@@ -6,8 +6,10 @@
 <title>拾页 · Markdown 转小红书多页图卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"
+      onerror="this.onerror=null;this.href='https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap'">
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" rel="stylesheet"
+      onerror="this.onerror=null;this.href='https://unpkg.com/lxgw-wenkai-webfont@1.7.0/style.css'">
 <style>
 /* ============ 基础与工作台 UI ============ */
 :root{
@@ -52,7 +54,7 @@ button,.sw,.dt,.cell,.switch{touch-action:manipulation;-webkit-tap-highlight-col
 .primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
 
 /* ============ 主布局 ============ */
-main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
+main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .editor{width:min(430px,40vw);display:flex;flex-direction:column;gap:10px;min-height:0}
 .preview{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
 
@@ -204,7 +206,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
   --line2:#e6d6b4;--codebg:#f2e4c6;--quotebg:rgba(192,125,21,.07);
   --markbg:rgba(192,125,21,.16);--photobg:#fdf8ec;
 }
-.card h1,.card h2,.card h3,.pg,.wm{font-family:'Noto Serif SC','Songti SC','SimSun',serif}
+.card h1,.card h2,.card h3,.card h4,.card h5,.card h6,.pg,.wm{font-family:'Noto Serif SC','Songti SC','SimSun',serif}
 
 /* 正文区：严格锁定在页眉之下、页脚之上的内容带内 */
 .card-content{position:relative;z-index:1;padding:150px 90px 130px;width:100%}
@@ -213,13 +215,25 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
 .card-content > *:last-child{margin-bottom:0}
 
 .card p{margin:0 0 26px;text-align:justify}
+
+/* ============ 标题体系：1~6 级字号严格递减，标识符号渐变区分 ============
+   H1 44px 底部粗横线 → H2 34px 左竖条 → H3 30px 左实心短线
+   → H4 28px 左空心方块 → H5 26px 左实心圆点 → H6 25px 左空心圆圈
+   （正文 24px，最小的 H6 仍略大于正文并加粗） */
 .card h1{font-size:44px;font-weight:900;line-height:1.5;margin:6px 0 34px;position:relative;padding-bottom:26px;letter-spacing:.04em}
 .card h1::after{content:'';position:absolute;left:2px;bottom:0;width:64px;height:5px;background:var(--acc2)}
 .card h1.lead{font-size:60px}
-.card h2{font-size:32px;font-weight:700;margin:46px 0 24px;display:flex;align-items:center;gap:14px;letter-spacing:.03em}
+.card h2{font-size:34px;font-weight:700;margin:46px 0 24px;display:flex;align-items:center;gap:14px;letter-spacing:.03em}
 .card h2 .hbar{flex:0 0 auto;width:5px;height:30px;background:var(--acc2);border-radius:2px}
-.card h3{font-size:26px;font-weight:700;margin:36px 0 18px;display:flex;align-items:center;gap:12px}
+.card h3{font-size:30px;font-weight:700;margin:36px 0 18px;display:flex;align-items:center;gap:12px}
 .card h3 .hdash{flex:0 0 auto;width:22px;height:3px;background:var(--acc2)}
+.card h4{font-size:28px;font-weight:700;margin:30px 0 16px;display:flex;align-items:center;gap:11px}
+.card h4 .hsq{flex:0 0 auto;width:13px;height:13px;border:2.5px solid var(--acc2);border-radius:3px}
+.card h5{font-size:26px;font-weight:700;margin:26px 0 14px;display:flex;align-items:center;gap:10px}
+.card h5 .hdot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--acc2)}
+.card h6{font-size:25px;font-weight:700;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
+.card h6 .hdot2{flex:0 0 auto;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--acc2)}
+
 .card strong{font-weight:700}
 .card mark{background:var(--markbg);color:inherit;padding:1px 6px;border-radius:4px}
 .card .lnk{color:var(--acc2);border-bottom:1px solid var(--acc2)}
@@ -241,7 +255,9 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
   position:absolute;top:12px;right:16px;font-size:13px;color:var(--sub2);letter-spacing:.14em;
 }
 
-/* 列表：一级圆点 / 二级小方块 / 三级空心圆圈 */
+/* ============ 列表 ============
+   无序列表：一级圆点 / 二级小方块 / 三级空心圆圈；
+   有序列表（ol）：朱红数字序号，编号取自原文起始值 */
 .card ul,.card ol{list-style:none;margin:4px 0 28px;padding:0}
 .card li{position:relative;padding-left:36px;margin-bottom:13px}
 .card ul > li:not(.task)::before{
@@ -291,13 +307,13 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
 }
 .card .wmgrid{
   position:absolute;left:50%;top:50%;
-  width:1620px;height:1920px;             /* 超出正文区尺寸，保证旋转后四角覆盖 */
+  width:1620px;height:1920px;
   margin:-960px 0 0 -810px;
   transform:rotate(-22deg);
   display:flex;flex-direction:column;justify-content:space-between;
 }
 .card .wmrow{display:flex;justify-content:space-between;padding:0 30px}
-.card .wmrow.odd{padding:0 30px 0 250px}  /* 奇偶行错位，覆盖更均匀 */
+.card .wmrow.odd{padding:0 30px 0 250px}
 .card .wmtxt{
   font-size:29px;letter-spacing:.16em;color:var(--ink2);
   opacity:.08;white-space:nowrap;
@@ -341,6 +357,17 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
 #measure{position:fixed;left:-9999px;top:0;width:1080px;visibility:hidden;pointer-events:none;z-index:-1}
 #measure .card-content{padding:0 90px;height:auto;overflow:visible;clip-path:none}
 
+/* ============ 页面底部信息栏 ============ */
+.pagefoot{
+  height:44px; flex:0 0 auto;
+  border-top:1px solid var(--line);
+  background:rgba(250,247,239,.86); backdrop-filter:blur(8px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; line-height:1.5; color:var(--sub); letter-spacing:.03em;
+}
+.pagefoot a{color:var(--acc); text-decoration:none; border-bottom:1px solid transparent}
+.pagefoot a:hover{border-bottom-color:var(--acc)}
+
 /* ============ 拖拽遮罩 / Toast / 放大预览 ============ */
 .dropmask{
   position:fixed;inset:0;background:rgba(28,23,15,.82);z-index:80;
@@ -351,7 +378,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
   border:2px dashed rgba(246,241,228,.6);border-radius:18px;color:#f6f1e4;
   padding:60px 90px;font-family:'Noto Serif SC',serif;font-size:22px;letter-spacing:.2em;
 }
-.toastwrap{position:fixed;right:22px;bottom:22px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toastwrap{position:fixed;right:22px;bottom:58px;z-index:120;display:flex;flex-direction:column;gap:10px}
 .toast{
   background:#241f15;color:#f5efe2;padding:12px 18px;border-radius:10px;
   font-size:13.5px;box-shadow:0 10px 26px rgba(0,0,0,.28);
@@ -379,17 +406,18 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
 /* ============ 移动端适配 ============ */
 @media (max-width:960px){
   body{overflow:auto}
-  main{flex-direction:column;height:auto;min-height:100dvh;padding:10px;gap:12px}
+  main{flex-direction:column;height:auto;min-height:calc(100dvh - 108px);padding:10px;gap:12px}
   .editor{width:100%;height:38vh;min-height:250px}
-  #mdInput{font-size:16px}                 /* ≥16px 防止 iOS 聚焦时页面自动放大 */
+  #mdInput{font-size:16px}
   .preview{height:auto;min-height:0}
   .controls{gap:12px 18px;padding:12px 14px}
   .filmstrip{
     min-height:0;padding:10px 14px 20px;
-    scroll-snap-type:x proximity;          /* 横向滑动逐页吸附 */
+    scroll-snap-type:x proximity;
   }
   .cell{scroll-snap-align:center}
   .empty{padding:40px 24px}
+  .pagefoot{height:auto;padding:8px 12px}
   .toastwrap{left:12px;right:12px;bottom:12px}
   .toast{max-width:none}
 }
@@ -398,7 +426,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
   .brand{gap:9px}
   .seal{width:30px;height:30px;font-size:16px}
   .bt b{font-size:17px}
-  .bt span{display:none}                   /* 小屏隐藏副标题 */
+  .bt span{display:none}
   .primary{padding:8px 16px;font-size:13px;letter-spacing:.1em}
   .ehead{flex-wrap:wrap;gap:6px}
   .ebtns > button, .ebtns .savewrap > button{padding:5px 9px;font-size:12px}
@@ -441,7 +469,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
     <textarea id="mdInput" spellcheck="false" placeholder="在此粘贴或撰写 Markdown…"></textarea>
     <div class="efoot">
       <span id="stat"></span>
-      <span class="hint">支持 # 标题 · **加粗** · ==高亮== · 列表 · 引用 · 代码块 · 表格 · 图片</span>
+      <span class="hint">支持 # 标题（1~6 级）· **加粗** · ==高亮== · 列表 · 引用 · 代码块 · 表格 · 图片</span>
     </div>
   </section>
 
@@ -514,6 +542,11 @@ main{display:flex;gap:16px;height:calc(100vh - 62px);padding:16px}
   </section>
 </main>
 
+<footer class="pagefoot">
+  <span>站长：神之吹息。版本：1.00</span>
+  <span>开源地址：<a href="https://masteryuten.github.io/markdown2pics/" target="_blank" rel="noopener">https://masteryuten.github.io/markdown2pics/</a></span>
+</footer>
+
 <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
 <div class="dropmask" id="dropmask"><div class="dbox">松开鼠标，导入 Markdown / TXT 文件</div></div>
 <div class="lightbox" id="lightbox">
@@ -574,6 +607,35 @@ function toast(msg, type){
     setTimeout(()=>d.remove(), 320); }, 2800);
 }
 
+/* ================= 外部库加载兜底 ================= */
+const libReady = (async ()=>{
+  const load = src => new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  if(typeof html2canvas === 'undefined'){
+    const urls = [
+      'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+    ];
+    for(const u of urls){
+      try{ await load(u); }catch(e){}
+      if(typeof html2canvas !== 'undefined') break;
+    }
+  }
+  if(typeof JSZip === 'undefined'){
+    const urls = [
+      'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
+    ];
+    for(const u of urls){
+      try{ await load(u); }catch(e){}
+      if(typeof JSZip !== 'undefined') break;
+    }
+  }
+})();
+
 /* ================= 字体分片预载（保证用字统一） ================= */
 async function ensureFonts(){
   if(!document.fonts || !document.fonts.load) return;
@@ -591,7 +653,7 @@ async function ensureFonts(){
   }catch(e){ /* 单片失败容忍回退 */ }
 }
 
-/* ================= 本地图片路径解析（静默支持） ================= */
+/* ================= 本地图片路径解析 ================= */
 function resolveSrc(u){
   if(/^(data:|blob:|https?:|file:)/i.test(u)) return u;
   if(location.protocol === 'file:'){
@@ -643,8 +705,9 @@ function parseBlocks(src){
       i++;
       blocks.push({type:'code', lang, code: buf.join('\n')}); continue;
     }
+    /* 标题：完整保留 1~6 级层级（不再把 4~6 级降为 3 级） */
     m = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
-    if(m){ blocks.push({type:'h' + Math.min(m[1].length,3), text:m[2]}); i++; continue; }
+    if(m){ blocks.push({type:'h' + m[1].length, text:m[2]}); i++; continue; }
     if(/^ {0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)){ blocks.push({type:'hr'}); i++; continue; }
     if(/^ {0,3}>/.test(line)){
       const buf = [];
@@ -668,7 +731,8 @@ function parseBlocks(src){
     m = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
     if(m){
       const items = []; let start = 1;
-      if(/\d/.test(m[2][0])) start = parseInt(m[2],10) || 1;
+      const isOrdered = /\d/.test(m[2][0]);          // 首项标记决定列表类型
+      if(isOrdered) start = parseInt(m[2],10) || 1;
       while(i < lines.length){
         const mm = lines[i].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
         if(mm){
@@ -684,7 +748,8 @@ function parseBlocks(src){
           items[items.length-1].text += '\n' + lines[i].trim(); i++;
         } else break;
       }
-      blocks.push({type:'list', items, start}); continue;
+      /* 修复：块级必须携带 ordered 标记，否则渲染/分页一律按无序处理 */
+      blocks.push({type:'list', items, start, ordered: isOrdered}); continue;
     }
     const buf = [line]; i++;
     while(i < lines.length){
@@ -754,11 +819,23 @@ function tableHTML(b){
   h += b.rows.map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('');
   return h + '</tbody>';
 }
+function headingHTML(b){
+  const t = inline(b.text);
+  switch(b.type){
+    case 'h1': return '<h1' + (b._lead ? ' class="lead"' : '') + '>' + t + '</h1>';
+    case 'h2': return '<h2><i class="hbar"></i><span>' + t + '</span></h2>';
+    case 'h3': return '<h3><i class="hdash"></i><span>' + t + '</span></h3>';
+    case 'h4': return '<h4><i class="hsq"></i><span>' + t + '</span></h4>';
+    case 'h5': return '<h5><i class="hdot"></i><span>' + t + '</span></h5>';
+    case 'h6': return '<h6><i class="hdot2"></i><span>' + t + '</span></h6>';
+  }
+  return '';
+}
 function blockToHTML(b){
   switch(b.type){
-    case 'h1': return '<h1' + (b._lead ? ' class="lead"' : '') + '>' + inline(b.text) + '</h1>';
-    case 'h2': return '<h2><i class="hbar"></i><span>' + inline(b.text) + '</span></h2>';
-    case 'h3': return '<h3><i class="hdash"></i><span>' + inline(b.text) + '</span></h3>';
+    case 'h1': case 'h2': case 'h3':
+    case 'h4': case 'h5': case 'h6':
+      return headingHTML(b);
     case 'p':  return '<p>' + inline(b.text) + '</p>';
     case 'quote': return '<blockquote>' + inline(b.text) + '</blockquote>';
     case 'hr': return '<div class="hrd"><i></i><b></b><i></i></div>';
@@ -776,7 +853,10 @@ function blockToHTML(b){
     case 'img': {
       if(b._miss){
         const alt = esc(b.alt) || '图片';
-        return `<figure class="imgf"><div class="missb"><span>『 ${alt} 』</span><em>图片未能加载 · 请检查引用路径是否正确</em></div></figure>`;
+        const hint = location.protocol === 'file:'
+          ? '图片未能加载 · 请检查引用路径是否正确'
+          : '图片未能加载 · 线上环境请使用相对路径（图片随网站部署）或网络图片';
+        return `<figure class="imgf"><div class="missb"><span>『 ${alt} 』</span><em>${hint}</em></div></figure>`;
       }
       const fixed = b._w < CONTENT_W - 40 ? ` style="width:${b._w}px"` : '';
       const ru = resolveSrc(b.url);
@@ -1099,7 +1179,8 @@ function paginate(blocks){
     if(b.type === 'hr' && cur.length === 0){ queue.shift(); continue; }
     const h = measureSeq(cur, b);
     if(h <= budget){
-      if(/^h[123]$/.test(b.type) && cur.length && queue.length > 1){
+      /* 标题（1~6 级）不孤悬页尾 */
+      if(/^h[1-6]$/.test(b.type) && cur.length && queue.length > 1){
         const after = budget - h, nxt = queue[1];
         const ok = after >= ORPHAN ||
                    (!SPLITTABLE.has(nxt.type) && measureSeq(cur, b, nxt) <= budget);
@@ -1113,8 +1194,7 @@ function paginate(blocks){
       if(parts){ for(let i = parts.length - 1; i >= 0; i--) queue.unshift(parts[i]); continue; }
       pages.push([b]); continue;
     }
-    /* 引用一律不参与页尾回填：当前页放不下就整体换页，
-       保证"完整一页"的部分是单一整块引用框 */
+    /* 引用一律不参与页尾回填：当前页放不下就整体换页 */
     if(b.type === 'quote'){ flush(); continue; }
     /* 其余可拆块：页尾回填只切"一片填满页尾 + 其余整体续到下页" */
     const remain = budget - curH;
@@ -1140,7 +1220,6 @@ function applyAccent(card){
   card.style.setProperty('--quotebg', rgba(acc, .06));
   card.style.setProperty('--markbg', rgba(acc, .17));
 }
-/* 署名水印：倾斜平铺的半透明文字，覆盖正文区域 */
 function watermarkHTML(){
   if(!state.signWatermark || !state.by) return '';
   const name = esc(state.by);
@@ -1171,7 +1250,7 @@ function computeScale(){
     return;
   }
   const controlsH = document.querySelector('.controls').offsetHeight;
-  const availH = Math.max(430, window.innerHeight - 62 - controlsH - 96);
+  const availH = Math.max(430, window.innerHeight - 62 - 44 - controlsH - 96);
   let w = Math.min(330, Math.max(220, (filmstrip.clientWidth - 70) * 0.36));
   w = Math.min(w, (availH - 40) * CARD_W / cardH());
   state.k = Math.max(w, 170) / CARD_W;
@@ -1291,14 +1370,14 @@ function saveBlob(blob, name){
 }
 function exportErrToast(e){
   if(e && (e.name === 'SecurityError' || /taint/i.test(e.message || '')))
-    toast('导出受阻：直接双击打开网页时，浏览器禁止读取本地图片像素。可通过本地服务器（如 VS Code Live Server）打开本页面，相对路径图片即可正常导出', 'err');
+    toast(location.protocol === 'file:'
+      ? '导出受阻：直接双击打开网页时，浏览器禁止读取本地图片像素。可通过本地服务器（如 VS Code Live Server）打开本页面，相对路径图片即可正常导出'
+      : '导出受阻：页面中存在跨域且不允许读取的图片。请将图片放入网站目录以相对路径引用，或更换为允许跨域的图床', 'err');
   else toast('导出失败：' + (e && e.message || e), 'err');
 }
 async function rasterize(i){
   const card = filmstrip.querySelectorAll('.card')[i];
   const bg = getComputedStyle(card).backgroundColor;
-  /* scale 为栅格化倍率：文字按倍率重新绘制（而非放大位图），
-     默认 2×（2160 宽），保证导出图适度放大后文字依然锐利 */
   return html2canvas(card, {
     scale: state.exportScale, useCORS: true, backgroundColor: bg, logging: false,
     width: CARD_W, height: cardH(),
@@ -1320,6 +1399,7 @@ async function rasterize(i){
   });
 }
 async function downloadPage(i){
+  await libReady;
   if(typeof html2canvas === 'undefined'){ toast('截图组件未能加载，请检查网络后刷新', 'err'); return; }
   toast('正在生成第 ' + (i+1) + ' 页…');
   try{
@@ -1334,9 +1414,14 @@ $('lbDown').addEventListener('click', ()=>downloadPage(lbIdx));
 $('btnExport').addEventListener('click', async ()=>{
   const n = state.pages.length;
   if(!n){ toast('请先输入内容', 'err'); return; }
-  if(typeof html2canvas === 'undefined'){ toast('截图组件未能加载，请检查网络后刷新', 'err'); return; }
   const btn = $('btnExport');
   btn.disabled = true;
+  btn.textContent = '准备中…';
+  await libReady;
+  if(typeof html2canvas === 'undefined'){
+    btn.disabled = false; btn.textContent = '导出图片';
+    toast('截图组件未能加载，请检查网络后刷新', 'err'); return;
+  }
   try{
     await ensureFonts();
     const zip = (typeof JSZip !== 'undefined') ? new JSZip() : null;
@@ -1368,10 +1453,9 @@ function bindSeg(id, fn){
   });
 }
 bindSeg('segRatio', v=>{ state.ratio = v; scheduleRebuild(0); });
-bindSeg('segScale', v=>{ state.exportScale = +v; });   // 仅影响导出，无需重排
+bindSeg('segScale', v=>{ state.exportScale = +v; });
 bindSeg('segFont', v=>{ state.bodyFont = v; scheduleRebuild(0); });
 bindSeg('segHLines', v=>{ state.headerLines = +v; renderPages(); });
-/* 署名方式：页脚 / 水印为独立开关，可多选 */
 $('segSign').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   b.classList.toggle('on');
@@ -1524,6 +1608,15 @@ const SAMPLE = [
 '1. 去菜市场或超市，买今晚的食材',
 '2. 找一家没去过的咖啡店坐半小时',
 '3. 回家路上不戴耳机，听真实世界的声音',
+'',
+'### 挑一家顺眼的咖啡店',
+'',
+'不用查攻略，凭直觉走进去就行，坐得住比什么都重要。',
+'',
+'#### 我的两条硬标准',
+'',
+'- 靠窗，有自然光',
+'- 背景音乐不盖过说话声',
 '',
 '> 消耗的是体力，恢复的是心力。',
 '',
