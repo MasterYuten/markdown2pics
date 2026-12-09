@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>拾页 · Markdown 转小红书多页图卡</title>
+<title>拾页 · Markdown 转多页图卡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet"
@@ -104,7 +104,11 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 .seg button{border:0;background:transparent;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--sub);letter-spacing:.05em;transition:.15s}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#f6f1e4}
-.swatches{display:flex;gap:9px;flex-wrap:wrap}
+/* 比例选择：两行排布（第一行竖版 3:4 / 3:5 / 9:16，第二行横版 4:3 / 16:9），两行等宽、按钮平分 */
+.ratioseg{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.ratioseg .seg button{flex:1 1 0;text-align:center;white-space:nowrap}
+/* 主题色块：固定 4 列 × 2 行网格 */
+.swatches{display:grid;grid-template-columns:repeat(4,27px);gap:9px}
 .sw{
   width:27px;height:27px;border-radius:8px;cursor:pointer;
   border:1px solid rgba(0,0,0,.14);
@@ -126,7 +130,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 }
 .controls input[type=text]:focus{border-color:var(--acc)}
 #inpLabel{width:208px}
-/* 署名行：输入框与方式选择同一行；两个按钮平分圆角矩形宽度 */
 .signrow{display:flex;align-items:center;gap:8px}
 #inpBy{width:112px}
 .segsign{flex:0 0 auto}
@@ -216,10 +219,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 
 .card p{margin:0 0 26px;text-align:justify}
 
-/* ============ 标题体系：1~6 级字号严格递减，标识符号渐变区分 ============
-   H1 44px 底部粗横线 → H2 34px 左竖条 → H3 30px 左实心短线
-   → H4 28px 左空心方块 → H5 26px 左实心圆点 → H6 25px 左空心圆圈
-   （正文 24px，最小的 H6 仍略大于正文并加粗） */
+/* ============ 标题体系：1~6 级字号严格递减，标识符号渐变区分 ============ */
 .card h1{font-size:44px;font-weight:900;line-height:1.5;margin:6px 0 34px;position:relative;padding-bottom:26px;letter-spacing:.04em}
 .card h1::after{content:'';position:absolute;left:2px;bottom:0;width:64px;height:5px;background:var(--acc2)}
 .card h1.lead{font-size:60px}
@@ -255,9 +255,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   position:absolute;top:12px;right:16px;font-size:13px;color:var(--sub2);letter-spacing:.14em;
 }
 
-/* ============ 列表 ============
-   无序列表：一级圆点 / 二级小方块 / 三级空心圆圈；
-   有序列表（ol）：朱红数字序号，编号取自原文起始值 */
+/* ============ 列表 ============ */
 .card ul,.card ol{list-style:none;margin:4px 0 28px;padding:0}
 .card li{position:relative;padding-left:36px;margin-bottom:13px}
 .card ul > li:not(.task)::before{
@@ -307,10 +305,9 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 }
 .card .wmgrid{
   position:absolute;left:50%;top:50%;
-  width:1620px;height:1920px;
-  margin:-960px 0 0 -810px;
   transform:rotate(-22deg);
   display:flex;flex-direction:column;justify-content:space-between;
+  /* 尺寸由 JS 按卡片宽高动态计算，保证宽幅卡片四角也有水印覆盖 */
 }
 .card .wmrow{display:flex;justify-content:space-between;padding:0 30px}
 .card .wmrow.odd{padding:0 30px 0 250px}
@@ -353,7 +350,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   line-height:1;letter-spacing:-6px;color:var(--ink2);opacity:.05;pointer-events:none;
 }
 
-/* ============ 测量容器：与真实卡片完全同构 ============ */
+/* ============ 测量容器：与真实卡片完全同构（宽度由 JS 按比例同步） ============ */
 #measure{position:fixed;left:-9999px;top:0;width:1080px;visibility:hidden;pointer-events:none;z-index:-1}
 #measure .card-content{padding:0 90px;height:auto;overflow:visible;clip-path:none}
 
@@ -444,7 +441,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 <header class="topbar">
   <div class="brand">
     <span class="seal">拾</span>
-    <div class="bt"><b>拾页</b><span>Markdown 转多页图卡 · 小红书 / 抖音尺寸</span></div>
+    <div class="bt"><b>拾页</b><span>Markdown 转多页图卡</span></div>
   </div>
   <button id="btnExport" class="primary">导出图片</button>
 </header>
@@ -476,15 +473,23 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   <section class="preview">
     <div class="controls">
       <div class="cg"><span class="cgl">比例</span>
-        <div class="seg" id="segRatio">
-          <button data-v="3:4" class="on">3 : 4</button><button data-v="3:5">3 : 5</button>
+        <div class="ratioseg" id="segRatio">
+          <div class="seg">
+            <button data-v="3:4" class="on">3 : 4</button>
+            <button data-v="3:5">3 : 5</button>
+            <button data-v="9:16">9 : 16</button>
+          </div>
+          <div class="seg">
+            <button data-v="4:3">4 : 3</button>
+            <button data-v="16:9">16 : 9</button>
+          </div>
         </div>
       </div>
       <div class="cg"><span class="cgl">导出清晰度</span>
         <div class="seg" id="segScale">
           <button data-v="1" title="宽 1080，文件最小">标准</button>
-          <button data-v="2" class="on" title="宽 2160，放大后文字依然清晰">高清</button>
-          <button data-v="3" title="宽 3240，文件最大">超清</button>
+          <button data-v="2" class="on" title="2 倍尺寸，放大后文字依然清晰">高清</button>
+          <button data-v="3" title="3 倍尺寸，文件最大">超清</button>
         </div>
       </div>
       <div class="cg"><span class="cgl">正文字体</span>
@@ -544,7 +549,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 
 <footer class="pagefoot">
   <span>站长：神之吹息。版本：1.00</span>
-  <span>开源地址：<a href="https://masteryuten.github.io/markdown2pics/" target="_blank" rel="noopener">https://masteryuten.github.io/markdown2pics/</a></span>
+  <span>开源地址：<a href="https://github.com/MasterYuten/markdown2pics" target="_blank" rel="noopener">https://github.com/MasterYuten/markdown2pics</a></span>
 </footer>
 
 <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
@@ -567,10 +572,15 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 <script>
 'use strict';
 /* ================= 常量与状态 ================= */
-const CARD_W = 1080;
-const CARD_H = { '3:4': 1440, '3:5': 1800 };
+/* 卡片尺寸：宽高均由比例决定（竖版 3:4 / 3:5 / 9:16，横版 4:3 / 16:9） */
+const CARD_SIZE = {
+  '3:4':  { w:1080, h:1440 },
+  '3:5':  { w:1080, h:1800 },
+  '9:16': { w:1080, h:1920 },
+  '4:3':  { w:1440, h:1080 },
+  '16:9': { w:1920, h:1080 }
+};
 const PAD_T = 150, PAD_B = 130, PAD_X = 90;
-const CONTENT_W = CARD_W - 2 - PAD_X * 2;
 const ORPHAN = 200;
 const THEMES = {
   xuanzhi:{name:'宣纸', acc:'#b5432e'},
@@ -594,7 +604,9 @@ const $ = id => document.getElementById(id);
 const ta = $('mdInput'), measureInner = $('measureInner'), filmstrip = $('filmstrip');
 let rebuildRev = 0, lbIdx = 0, dragDepth = 0;
 
-const cardH = () => CARD_H[state.ratio];
+const cardW = () => CARD_SIZE[state.ratio].w;
+const cardH = () => CARD_SIZE[state.ratio].h;
+const contentW = () => cardW() - 2 - PAD_X * 2;
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const rgba = (hex,a) => { const n = parseInt(hex.slice(1),16);
   return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; };
@@ -705,7 +717,7 @@ function parseBlocks(src){
       i++;
       blocks.push({type:'code', lang, code: buf.join('\n')}); continue;
     }
-    /* 标题：完整保留 1~6 级层级（不再把 4~6 级降为 3 级） */
+    /* 标题：完整保留 1~6 级层级 */
     m = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/);
     if(m){ blocks.push({type:'h' + m[1].length, text:m[2]}); i++; continue; }
     if(/^ {0,3}((\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line)){ blocks.push({type:'hr'}); i++; continue; }
@@ -731,7 +743,7 @@ function parseBlocks(src){
     m = line.match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
     if(m){
       const items = []; let start = 1;
-      const isOrdered = /\d/.test(m[2][0]);          // 首项标记决定列表类型
+      const isOrdered = /\d/.test(m[2][0]);
       if(isOrdered) start = parseInt(m[2],10) || 1;
       while(i < lines.length){
         const mm = lines[i].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
@@ -748,7 +760,6 @@ function parseBlocks(src){
           items[items.length-1].text += '\n' + lines[i].trim(); i++;
         } else break;
       }
-      /* 修复：块级必须携带 ordered 标记，否则渲染/分页一律按无序处理 */
       blocks.push({type:'list', items, start, ordered: isOrdered}); continue;
     }
     const buf = [line]; i++;
@@ -858,7 +869,7 @@ function blockToHTML(b){
           : '图片未能加载 · 线上环境请使用相对路径（图片随网站部署）或网络图片';
         return `<figure class="imgf"><div class="missb"><span>『 ${alt} 』</span><em>${hint}</em></div></figure>`;
       }
-      const fixed = b._w < CONTENT_W - 40 ? ` style="width:${b._w}px"` : '';
+      const fixed = b._w < contentW() - 40 ? ` style="width:${b._w}px"` : '';
       const ru = resolveSrc(b.url);
       const co = /^https?:/i.test(ru) ? ' crossorigin="anonymous"' : '';
       const cap = b.alt ? `<figcaption>${esc(b.alt)}</figcaption>` : '';
@@ -869,7 +880,10 @@ function blockToHTML(b){
 }
 
 /* ================= 测量 ================= */
-function syncMeasureFont(){ measureInner.className = 'card-content ' + state.bodyFont; }
+function syncMeasureFont(){
+  $('measure').style.width = cardW() + 'px';   // 测量容器宽度与当前比例的卡片一致
+  measureInner.className = 'card-content ' + state.bodyFont;
+}
 function measureSeq(blocks, ...extra){
   const all = extra.length ? blocks.concat(extra) : blocks;
   measureInner.innerHTML = all.map(blockToHTML).join('');
@@ -895,7 +909,7 @@ function normalizeBlocks(blocks){
     if(b.type === 'img'){
       const d = imgCache[b.url];
       if(d && d.w){
-        let w = CONTENT_W, h = Math.round(w * d.h / d.w);
+        let w = contentW(), h = Math.round(w * d.h / d.w);
         if(h > imgMax){ h = imgMax; w = Math.round(h * d.w / d.h); }
         b._w = w; b._h2 = h; b._miss = false;
       } else b._miss = true;
@@ -904,7 +918,7 @@ function normalizeBlocks(blocks){
       measureInner.innerHTML = '<div class="tsc">' + blockToHTML({type:'table', head:b.head, rows:b.rows}) + '</div>';
       const el = measureInner.firstChild;
       const h = el.offsetHeight, w = el.offsetWidth;
-      const s = Math.min(1, (CONTENT_W - 4) / w, (state.budget - 80) / h);
+      const s = Math.min(1, (contentW() - 4) / w, (state.budget - 80) / h);
       if(s < 1) b._scale = { h: Math.round(h * s), s: Math.round(s * 1000) / 1000 };
     }
   });
@@ -1179,7 +1193,6 @@ function paginate(blocks){
     if(b.type === 'hr' && cur.length === 0){ queue.shift(); continue; }
     const h = measureSeq(cur, b);
     if(h <= budget){
-      /* 标题（1~6 级）不孤悬页尾 */
       if(/^h[1-6]$/.test(b.type) && cur.length && queue.length > 1){
         const after = budget - h, nxt = queue[1];
         const ok = after >= ORPHAN ||
@@ -1194,9 +1207,7 @@ function paginate(blocks){
       if(parts){ for(let i = parts.length - 1; i >= 0; i--) queue.unshift(parts[i]); continue; }
       pages.push([b]); continue;
     }
-    /* 引用一律不参与页尾回填：当前页放不下就整体换页 */
     if(b.type === 'quote'){ flush(); continue; }
-    /* 其余可拆块：页尾回填只切"一片填满页尾 + 其余整体续到下页" */
     const remain = budget - curH;
     let parts = null;
     if(remain >= minFill(b.type) && SPLITTABLE.has(b.type)){
@@ -1220,16 +1231,20 @@ function applyAccent(card){
   card.style.setProperty('--quotebg', rgba(acc, .06));
   card.style.setProperty('--markbg', rgba(acc, .17));
 }
+/* 署名水印：网格尺寸按卡片宽高动态计算，保证任何比例下正文区四角均被覆盖 */
 function watermarkHTML(){
   if(!state.signWatermark || !state.by) return '';
   const name = esc(state.by);
   const cols = [...state.by].length > 8 ? 2 : 3;
+  const bw = cardW(), bh = cardH() - 280;
+  const gw = Math.ceil(bw * 0.94 + bh * 0.39) + 80;
+  const gh = Math.ceil(bw * 0.39 + bh * 0.94) + 80;
   let rows = '';
   for(let r = 0; r < 10; r++){
     rows += `<div class="wmrow${r % 2 ? ' odd' : ''}">` +
       `<span class="wmtxt">${name}</span>`.repeat(cols) + '</div>';
   }
-  return `<div class="wmlayer"><div class="wmgrid">${rows}</div></div>`;
+  return `<div class="wmlayer"><div class="wmgrid" style="width:${gw}px;height:${gh}px;margin:${-Math.round(gh/2)}px 0 0 ${-Math.round(gw/2)}px">${rows}</div></div>`;
 }
 function chrome(label, idx, total){
   const brand = state.showBrand ? '<span class="chr">SHIYE · 拾页排印</span>' : '';
@@ -1243,17 +1258,20 @@ function chrome(label, idx, total){
          `<div class="cft"><span class="fby">${by}</span><span class="fpg">${pg}</span><span></span></div>`;
 }
 function computeScale(){
+  const W0 = cardW(), H0 = cardH();
+  const landscape = W0 > H0;
   if(window.innerWidth <= 960){
     const availH = Math.max(360, Math.min(560, window.innerHeight * 0.66));
-    let w = Math.min(window.innerWidth * 0.74, (availH - 30) * CARD_W / cardH());
-    state.k = Math.max(w, 150) / CARD_W;
+    let w = Math.min(window.innerWidth * (landscape ? 0.92 : 0.74), (availH - 30) * W0 / H0);
+    state.k = Math.max(w, 150) / W0;
     return;
   }
   const controlsH = document.querySelector('.controls').offsetHeight;
   const availH = Math.max(430, window.innerHeight - 62 - 44 - controlsH - 96);
-  let w = Math.min(330, Math.max(220, (filmstrip.clientWidth - 70) * 0.36));
-  w = Math.min(w, (availH - 40) * CARD_W / cardH());
-  state.k = Math.max(w, 170) / CARD_W;
+  let w = Math.min(landscape ? 440 : 330,
+              Math.max(landscape ? 300 : 220, (filmstrip.clientWidth - 70) * (landscape ? 0.5 : 0.36)));
+  w = Math.min(w, (availH - 40) * W0 / H0);
+  state.k = Math.max(w, landscape ? 240 : 170) / W0;
 }
 function buildEmpty(){
   const d = document.createElement('div');
@@ -1267,7 +1285,7 @@ function renderPages(){
   filmstrip.innerHTML = '';
   const pages = state.pages;
   if(!pages.length){ filmstrip.appendChild(buildEmpty()); updateStats(); return; }
-  const k = state.k, W = Math.round(CARD_W * k), H = Math.round(cardH() * k);
+  const k = state.k, W = Math.round(cardW() * k), H = Math.round(cardH() * k);
   const label = state.label || state.firstH1 || '拾页笔记';
   pages.forEach((bl, i)=>{
     const cell = document.createElement('div');
@@ -1278,7 +1296,7 @@ function renderPages(){
     slot.style.width = W + 'px'; slot.style.height = H + 'px';
     const card = document.createElement('div');
     card.className = 'card t-' + state.theme + ' ' + state.bodyFont;
-    card.style.width = CARD_W + 'px'; card.style.height = cardH() + 'px';
+    card.style.width = cardW() + 'px'; card.style.height = cardH() + 'px';
     card.style.transform = 'scale(' + k + ')';
     applyAccent(card);
     card.innerHTML = chrome(label, i + 1, pages.length) +
@@ -1332,12 +1350,12 @@ function openLB(i){
   const n = state.pages.length;
   if(!n) return;
   lbIdx = Math.max(0, Math.min(n - 1, i));
-  const k2 = Math.min((window.innerWidth - 40) / CARD_W, (window.innerHeight - 160) / cardH());
+  const k2 = Math.min((window.innerWidth - 40) / cardW(), (window.innerHeight - 160) / cardH());
   const src = filmstrip.querySelectorAll('.card')[lbIdx];
   if(!src) return;
   const stage = $('lbStage');
   stage.innerHTML = '';
-  stage.style.width = Math.round(CARD_W * k2) + 'px';
+  stage.style.width = Math.round(cardW() * k2) + 'px';
   stage.style.height = Math.round(cardH() * k2) + 'px';
   const clone = src.cloneNode(true);
   clone.style.transform = 'scale(' + k2 + ')';
@@ -1380,8 +1398,8 @@ async function rasterize(i){
   const bg = getComputedStyle(card).backgroundColor;
   return html2canvas(card, {
     scale: state.exportScale, useCORS: true, backgroundColor: bg, logging: false,
-    width: CARD_W, height: cardH(),
-    windowWidth: CARD_W + 64, windowHeight: cardH() + 64,
+    width: cardW(), height: cardH(),
+    windowWidth: cardW() + 64, windowHeight: cardH() + 64,
     onclone: d => {
       const st = d.createElement('style');
       st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
@@ -1452,6 +1470,7 @@ function bindSeg(id, fn){
     fn(b.dataset.v);
   });
 }
+/* 比例选择器含上下两行，bindSeg 以容器为委托根，跨行同样单选 */
 bindSeg('segRatio', v=>{ state.ratio = v; scheduleRebuild(0); });
 bindSeg('segScale', v=>{ state.exportScale = +v; });
 bindSeg('segFont', v=>{ state.bodyFont = v; scheduleRebuild(0); });
