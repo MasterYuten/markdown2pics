@@ -276,7 +276,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 }
 
 .card pre.cb{
-  position:relative;margin:8px  0 30px;background:var(--codebg);
+  position:relative;margin:8px 0 30px;background:var(--codebg);
   border:1px solid var(--line2);border-left:4px solid var(--acc2);border-radius:9px;
   padding:34px 26px 24px;font-size:19px;line-height:1.75;
   font-family:ui-monospace,Consolas,'Courier New',monospace;
@@ -591,6 +591,9 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
       <div class="cg"><span class="cgl">页码</span>
         <label class="switch"><input type="checkbox" id="chkPage" checked><i></i><span>显示 X/Y</span></label>
       </div>
+      <div class="cg"><span class="cgl">大号页码</span>
+        <label class="switch"><input type="checkbox" id="chkWmNum" checked><i></i><span>显示右下角大数字</span></label>
+      </div>
       <div class="cg"><span class="cgl">本站信息</span>
         <label class="switch"><input type="checkbox" id="chkBrand" checked><i></i><span>显示本站信息（感谢宣传！）</span></label>
       </div>
@@ -600,7 +603,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 </main>
 
 <footer class="pagefoot">
-  <span>站长：神之吹息。版本：1.01</span>
+  <span>站长：神之吹息。版本：1.02</span>
   <span>开源地址：<a href="https://github.com/MasterYuten/markdown2pics" target="_blank" rel="noopener">https://github.com/MasterYuten/markdown2pics</a></span>
 </footer>
 
@@ -650,7 +653,7 @@ const HEAD_FAM = BODY_FAM;
 const SPLITTABLE = new Set(['p','quote','list','code']);
 const state = {
   ratio:'3:4', theme:'xuanzhi', acc:null, bodyFont:'ser', headFont:'ser',
-  showPage:true, showBrand:true,
+  showPage:true, showWmNum:true, showBrand:true,
   headerLines:2, signFooter:true, signWatermark:false, exportScale:2,
   label:'', by:'', pages:[], firstH1:'', k:0.28, budget:1158, imgUrls:[], longH:1440
 };
@@ -1097,28 +1100,17 @@ function balanceCut(s, cut){
   }
   return Math.max(cut, 1);
 }
-/* ============ 行首禁则（标点安全切分） ============
-   跨页切分会人为制造"新块开头"：若切口后紧跟句号、逗号、右引号等
-   行首禁用标点，下一页首行将以标点开头（浏览器禁则管不到这里）。
-   规则：
-   - 优先延长切口，把标点并入前片（句子在前页完整收尾）——延长后
-     经实际渲染测量验证放得下才采用；
-   - 放不下则回退切口，让后片以普通字符开头；
-   - 回退时避免前片末尾悬置前引号/前括号（成对标点的前一个允许
-     出现在行首，符合排版惯例）；代码块不适用本规则。 */
+/* ============ 行首禁则（标点安全切分） ============ */
 const NO_START_PUNCT = '，。、；：？！）〕］｝〉》」』】〙〗〟’”·…—～,.;:!?)]}%‰℃';
 const OPEN_PUNCT = '（〔［｛〈《「『【“‘([{';
 function isNoStart(ch){ return !!ch && NO_START_PUNCT.indexOf(ch) >= 0; }
 function punctSafeCut(text, cut, tryMeasure){
   if(cut <= 0 || cut >= text.length || !isNoStart(text[cut])) return cut;
-  /* 尝试延长：吞掉切口处的行首禁用标点 */
   let e = cut;
   while(e < text.length && isNoStart(text[e])) e++;
   if(!tryMeasure || tryMeasure(text.slice(0, e))) return e;
-  /* 回退：切点前移，使后片以普通字符开头 */
   let r = cut;
   while(r > 0 && isNoStart(text[r])) r--;
-  /* 前片末尾不悬置前引号/前括号 */
   while(r > 0 && OPEN_PUNCT.indexOf(text[r-1]) >= 0) r--;
   return r;
 }
@@ -1140,7 +1132,7 @@ function splitText(text, budget){
     }
     if(!best) return null;
     let cut = Math.max(balanceCut(u, best), 1);
-    cut = punctSafeCut(u, cut, t => measureTextH(t) <= budget);   // 标点安全切分
+    cut = punctSafeCut(u, cut, t => measureTextH(t) <= budget);
     if(cut <= 0) return null;
     out.push(u.slice(0, cut));
     units[ui] = u.slice(cut);
@@ -1167,24 +1159,13 @@ function fillHead(text, budget, measureFn){
     }
     if(best < 4) return null;
     let cut = Math.max(balanceCut(u, best), 1);
-    cut = punctSafeCut(u, cut, t => measureFn(t) <= budget);      // 标点安全切分
+    cut = punctSafeCut(u, cut, t => measureFn(t) <= budget);
     if(cut <= 0) return null;
     return { head: u.slice(0, cut), rest: u.slice(cut) + units.slice(i + 1).join('') };
   }
   return null;
 }
-/* ============ 引用切分：严格按源文行对齐 ============
-   根因复盘：此前保留了"按句子/句中切分"的退化路径——当引用的下一个
-   源文行放不下页尾时，会把下一句的第一个可视行切进页底，形成
-   "上一句结束即分截、下一句首行悬在页底"的多余分截。
-   现规则：
-   - 页尾切分只按源文行对齐（二分查找能完整放下的最大行数），
-     两片均为完整引用框，页面底部绝无被裁切或悬置的行；
-   - 放不下完整一行 → 不切分，整个剩余引用移至下页（宁留少量空白，
-     不产生任何句中分截）；
-   - 行对齐切分放满后，剩余空间必然小于"下一行高度+新框框架高度"，
-     因此同页不可能再出现"引用框—间隙—碎片框"的多重分截；
-   - 句内切分仅保留给"单独一行超过一整页"的极端页顶场景（防死循环）。 */
+/* ============ 引用切分：严格按源文行对齐 ============ */
 function splitQuoteByLines(cur, b, budget){
   const lines = String(b.text).split('\n');
   if(lines.length < 2) return null;
@@ -1202,19 +1183,15 @@ function splitQuoteByLines(cur, b, budget){
   return [{type:'quote', text:head}, {type:'quote', text:rest}];
 }
 function trySplitHead(cur, b, budget){
-  /* 引用：仅按源文行对齐切分；放不下一整行则整体移至下页 */
   if(b.type === 'quote'){
     return splitQuoteByLines(cur, b, budget);
   }
-  /* 段落：行级精确切分（上下文测量）；续片去头部换行避免顶部空行 */
   if(b.type === 'p'){
     const r = fillHead(b.text, budget,
       t => measureSeq(cur, {type:'p', text:t}));
     if(!r || !r.rest.trim() || !r.head.trim()) return null;
     return [{type:'p', text:r.head}, {type:'p', text:r.rest.replace(/^\n+/,'')}];
   }
-  /* 列表：① 能放下几个完整项就放几个；② 下一个项的文本可按"可视行"粒度
-     切分，其余以"无符号续行"（cont）接到下页，编号自动顺延 */
   if(b.type === 'list'){
     const items = b.items, start = b.start || 1;
     const mk = (arr, s0) => ({type:'list', ordered:b.ordered, items:arr, start:s0});
@@ -1238,7 +1215,6 @@ function trySplitHead(cur, b, budget){
     return [mk(items.slice(0, used), start),
             mk(items.slice(used), b.ordered ? start + used : start)];
   }
-  /* 代码块：整行回填，行内可切；续片标注「· 续 ·」 */
   if(b.type === 'code'){
     const lines = b.code.split('\n');
     let used = 0;
@@ -1327,11 +1303,8 @@ function trySplit(b, budget){
     parts = sp && sp.map(t=>({type:'p', text:t}));
   }
   else if(b.type === 'quote'){
-    /* 页顶超长引用：优先按源文行对齐切分 */
     parts = splitQuoteByLines([], b, budget);
     if(!parts){
-      /* 极端退化：单独一行超过一整页，才允许行内切分（防死循环）；
-         切口经标点安全处理，续片不以标点开头 */
       const r = fillHead(b.text, budget, t => measureBlock({type:'quote', text:t}));
       if(r && r.head.trim() && r.rest.trim()){
         parts = [{type:'quote', text:r.head.replace(/\n+$/,'')},
@@ -1354,13 +1327,10 @@ function paginate(blocks){
   let guard = 0;
   while(queue.length && guard++ < 12000){
     const b = queue[0];
-    /* 分割线不可位于页顶 */
     if(b.type === 'hr' && cur.length === 0){ queue.shift(); continue; }
-    /* 一级标题强制另起一页（位于页面开头） */
     if(b.type === 'h1' && cur.length > 0){ flush(); continue; }
     const h = measureSeq(cur, b);
     if(h <= budget){
-      /* 二~六级标题页底规则：其后内容至少一行能同页放下即可 */
       if(/^h[2-6]$/.test(b.type) && cur.length && queue.length > 1){
         let nxt = queue[1];
         const lead = [b];
@@ -1384,7 +1354,6 @@ function paginate(blocks){
       pages.push([b]); continue;
     }
     const remain = budget - curH;
-    /* ===== 图片：原尺寸放不下页尾时，按比例收缩填入 ===== */
     if(b.type === 'img'){
       if(!b._miss && b._w && remain >= 340){
         let lo = 0.42, hi = 1, best = 0;
@@ -1402,7 +1371,6 @@ function paginate(blocks){
       }
       flush(); continue;
     }
-    /* ===== 表格：仅在篇幅超过 1 页时才跨页 ===== */
     if(b.type === 'table'){
       const wholeH = measureBlock(b);
       if(wholeH <= budget){ flush(); continue; }
@@ -1412,8 +1380,6 @@ function paginate(blocks){
       }
       flush(); continue;
     }
-    /* ===== 段落 / 引用 / 列表 / 代码：页尾回填（上下文测量） =====
-       引用仅按源文行对齐切分（无句中分截、无碎片框） */
     let parts = null;
     if(remain >= minFill(b.type) && SPLITTABLE.has(b.type)){
       parts = trySplitHead(cur, b, budget);
@@ -1473,8 +1439,13 @@ function chrome(label, idx, total){
   const pg = (state.showPage && !long)
     ? `<i class="fl"></i><span class="pg">${idx}<em>/${total}</em></span><i class="fl"></i>` : '';
   const by = (state.by && state.signFooter) ? esc(state.by) : '';
-  const wmNum = long ? ''
-    : `<div class="wm" style="bottom:${-wmBottomFor(String(idx).padStart(2,'0'))}px">${String(idx).padStart(2,'0')}</div>`;
+  /* 右下角大号页码：位数按总页数确定——至少两位（"01"），
+     总页数达三位数补足三位（"010"），达四位数补足四位（"0114"）；
+     由"大号页码"开关控制（默认开启），长图模式不显示 */
+  const wmDigits = Math.max(2, String(total).length);
+  const wmText = String(idx).padStart(wmDigits, '0');
+  const wmNum = (long || !state.showWmNum) ? ''
+    : `<div class="wm" style="bottom:${-wmBottomFor(wmText)}px">${wmText}</div>`;
   const lcls = 'chlt' + (state.headerLines === 1 ? ' l1' : '');
   return `<div class="chd"><span class="chl"><i class="cdot"></i><span class="${lcls}">${esc(label)}</span></span>${brand}</div>` +
          wmNum + watermarkHTML() +
@@ -1909,6 +1880,7 @@ $('accPick').addEventListener('input', e=>{
 $('inpLabel').addEventListener('input', e=>{ state.label = e.target.value.trim(); renderPages(); });
 $('inpBy').addEventListener('input', e=>{ state.by = e.target.value.trim(); renderPages(); });
 $('chkPage').addEventListener('change', e=>{ state.showPage = e.target.checked; renderPages(); });
+$('chkWmNum').addEventListener('change', e=>{ state.showWmNum = e.target.checked; renderPages(); });
 $('chkBrand').addEventListener('change', e=>{ state.showBrand = e.target.checked; renderPages(); });
 ta.addEventListener('input', ()=>scheduleRebuild(450));
 ta.addEventListener('keydown', e=>{
@@ -1981,6 +1953,24 @@ $('btnClear').addEventListener('click', ()=>{
   ta.value = ''; scheduleRebuild(0);
   toast('已清空，可点「示例」恢复演示文稿');
 });
+
+/* ================= 网页图标（favicon） =================
+   自动探测根目录下的 ico.png：文件存在则将其设为浏览器标签页图标；
+   不存在则不做任何更改，保持浏览器原有显示。
+   日后更换图标：用同名文件 ico.png 替换根目录原文件即可
+   （更换后浏览器可能缓存旧图标，按 Ctrl+F5 强制刷新可见）。 */
+(function(){
+  const ICO = 'ico.png';
+  const probe = new Image();
+  probe.onload = ()=>{
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = ICO;
+    document.head.appendChild(link);
+  };
+  probe.src = ICO;
+})();
 
 /* ================= 示例文稿 ================= */
 const SAMPLE = [
