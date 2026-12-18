@@ -171,7 +171,15 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   position:relative;overflow:hidden;transform-origin:top left;
   box-shadow:0 14px 34px rgba(43,35,20,.18);
   font-size:24px;line-height:1.8;letter-spacing:.03em;
+  /* 中文禁则（避头尾）：确保句读等标点不出现在视觉行首 */
   line-break:strict;
+  /* 关闭"标点挤压"与"中西文自动空格"：新一代 Chrome 默认会压缩连续全角
+     标点（引号+括号、行首行尾标点等）的排版宽度，浏览器预览正常，但导出
+     截图按标点完整全角宽度绘制字形，导致标点与邻近文字"穿模"交叉。
+     关闭后排版宽度与绘制宽度一致，预览与导出严格相同；
+     行首禁则（line-break 与切分规则）不受影响 */
+  text-spacing-trim:space-all;
+  text-autospace:no-autospace;
   --bg:#f8f3e8;--ink2:#28231a;--sub2:#948a76;--acc2:#b5432e;
   --line2:#ddd3bd;--codebg:#efe7d4;--quotebg:rgba(181,67,46,.06);
   --markbg:rgba(181,67,46,.16);--photobg:#fffdf7;
@@ -301,8 +309,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   background:transparent;border:2px solid var(--acc2);
 }
 .card ul > li.cont:not(.task)::before{content:none}
-/* 有序编号项（.num）：编号由 onum 显示，抑制圆点——列表类型逐项判定，
-   有序/无序混排时各项严格按源文标记渲染 */
 .card ul > li.num:not(.task)::before{content:none}
 .card li.lv2{margin-left:48px}
 .card li.lv3{margin-left:92px}
@@ -920,8 +926,7 @@ function preloadImages(urls){
 
 /* ================= 块渲染为 HTML ================= */
 /* 列表渲染：类型逐项判定——有序项显示编号（onum，编号为解析时预计算的 _n），
-   无序项显示圆点/方块/空心圈（按层级），任务项显示勾选框；
-   与源文标记严格一一对应，有序/无序混排、嵌套混排均正确显示 */
+   无序项显示圆点/方块/空心圈（按层级），任务项显示勾选框 */
 function listHTML(b){
   let out = '<ul>';
   b.items.forEach((it)=>{
@@ -1745,8 +1750,14 @@ async function rasterize(i){
     width: cardW(), height: cardH(),
     windowWidth: cardW() + 64, windowHeight: Math.min(cardH() + 64, 20000),
     onclone: d => {
+      /* 导出克隆文档样式兜底：
+         - 关闭动画/过渡，避免克隆瞬间状态影响截图；
+         - 显式关闭标点挤压与中西文自动空格（与 .card 样式一致），
+           确保排版宽度与画布绘制宽度一致，标点不再与文字"穿模"交叉 */
       const st = d.createElement('style');
-      st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
+      st.textContent =
+        '*,*::before,*::after{animation:none!important;transition:none!important}' +
+        '.card{text-spacing-trim:space-all!important;text-autospace:no-autospace!important}';
       d.head.appendChild(st);
       d.body.style.backgroundImage = 'none';
       d.body.style.backdropFilter = 'none';
