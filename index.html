@@ -171,7 +171,6 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   position:relative;overflow:hidden;transform-origin:top left;
   box-shadow:0 14px 34px rgba(43,35,20,.18);
   font-size:24px;line-height:1.8;letter-spacing:.03em;
-  /* 中文禁则（避头尾）：确保句读等标点不出现在视觉行首 */
   line-break:strict;
   --bg:#f8f3e8;--ink2:#28231a;--sub2:#948a76;--acc2:#b5432e;
   --line2:#ddd3bd;--codebg:#efe7d4;--quotebg:rgba(181,67,46,.06);
@@ -281,7 +280,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   padding:34px 26px 24px;font-size:19px;line-height:1.75;
   font-family:ui-monospace,Consolas,'Courier New',monospace;
   white-space:pre-wrap;overflow-wrap:break-word;
-  line-break:auto;   /* 代码块不适用中文禁则 */
+  line-break:auto;
 }
 .card pre.cb .lang, .card pre.cb .cont{
   position:absolute;top:12px;right:16px;font-size:13px;color:var(--sub2);letter-spacing:.14em;
@@ -302,6 +301,9 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
   background:transparent;border:2px solid var(--acc2);
 }
 .card ul > li.cont:not(.task)::before{content:none}
+/* 有序编号项（.num）：编号由 onum 显示，抑制圆点——列表类型逐项判定，
+   有序/无序混排时各项严格按源文标记渲染 */
+.card ul > li.num:not(.task)::before{content:none}
 .card li.lv2{margin-left:48px}
 .card li.lv3{margin-left:92px}
 .card .onum{position:absolute;left:2px;top:1px;color:var(--acc2);font-family:'Noto Serif SC',serif;font-weight:700;font-size:.9em}
@@ -603,7 +605,7 @@ main{display:flex;gap:16px;height:calc(100vh - 62px - 44px);padding:16px}
 </main>
 
 <footer class="pagefoot">
-  <span>站长：神之吹息。版本：1.02</span>
+  <span>站长：神之吹息。版本：1.03</span>
   <span>开源地址：<a href="https://github.com/MasterYuten/markdown2pics" target="_blank" rel="noopener">https://github.com/MasterYuten/markdown2pics</a></span>
 </footer>
 
@@ -841,12 +843,26 @@ function parseBlocks(src){
       const items = []; let start = 1;
       const isOrdered = /\d/.test(m[2][0]);
       if(isOrdered) start = parseInt(m[2],10) || 1;
+      /* 编号预计算：按层级维护计数器；进入更深层级（新子列表）时按源文
+         数字重新起始；编号存储于各项 _n，跨页切分后天然连续不漂移 */
+      const counters = {}; let prevLvl = 0;
       while(i < lines.length){
         const mm = lines[i].match(/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/);
         if(mm){
-          const it = { indent: mm[1].length, ordered:/\d/.test(mm[2][0]), text: mm[3], task:null };
+          const mmOrdered = /\d/.test(mm[2][0]);
+          /* 顶层标记类型变化（如 "2." 之后紧跟 "-"）：结束当前列表块，
+             另起新块——有序/无序严格按源文各自成列表，不再相互同化 */
+          if(mm[1].length < 2 && items.length && mmOrdered !== isOrdered){ break; }
+          const it = { indent: mm[1].length, ordered: mmOrdered, text: mm[3], task:null };
           const t = it.text.match(/^\[([ xX])\]\s+(.*)$/);
           if(t){ it.task = t[1] !== ' '; it.text = t[2]; }
+          const lvl = it.indent >= 4 ? 3 : (it.indent >= 2 ? 2 : 1);
+          if(it.task === null && it.ordered){
+            const srcNum = parseInt(mm[2],10) || 1;
+            if(lvl > prevLvl || !(lvl in counters)) counters[lvl] = srcNum;
+            it._n = counters[lvl]++;
+          }
+          prevLvl = lvl;
           items.push(it); i++;
           while(i < lines.length && !/^\s*$/.test(lines[i]) &&
                 !isListStart(lines[i]) && /^\s{2,}/.test(lines[i])){
@@ -903,27 +919,24 @@ function preloadImages(urls){
 }
 
 /* ================= 块渲染为 HTML ================= */
+/* 列表渲染：类型逐项判定——有序项显示编号（onum，编号为解析时预计算的 _n），
+   无序项显示圆点/方块/空心圈（按层级），任务项显示勾选框；
+   与源文标记严格一一对应，有序/无序混排、嵌套混排均正确显示 */
 function listHTML(b){
-  const ordered = b.ordered, start = b.start || 1;
-  let out = ordered ? '<ol>' : '<ul>';
-  let numIdx = 0;
+  let out = '<ul>';
   b.items.forEach((it)=>{
     const lvl = it.indent >= 4 ? 'lv3' : (it.indent >= 2 ? 'lv2' : '');
-    const cls = [it.task !== null ? 'task' : '', it.cont ? 'cont' : '', lvl].filter(Boolean).join(' ');
+    const isNum = it.task === null && it.ordered && !it.cont;
+    const cls = [it.task !== null ? 'task' : '', it.cont ? 'cont' : '',
+                 isNum ? 'num' : '', lvl].filter(Boolean).join(' ');
     const ca = cls ? ` class="${cls}"` : '';
     const body = inline(it.text);
-    if(it.task !== null){
-      out += `<li${ca}><span class="chk">${it.task?'✓':''}</span><span>${body}</span></li>`;
-      numIdx++;
-    } else if(ordered && !it.cont){
-      out += `<li${ca}><span class="onum">${start+numIdx}.</span><span>${body}</span></li>`;
-      numIdx++;
-    } else {
-      out += `<li${ca}><span>${body}</span></li>`;
-      if(!it.cont) numIdx++;
-    }
+    const marker = it.task !== null
+      ? `<span class="chk">${it.task?'✓':''}</span>`
+      : (isNum ? `<span class="onum">${it._n != null ? it._n : ''}.</span>` : '');
+    out += `<li${ca}>${marker}<span>${body}</span></li>`;
   });
-  return out + (ordered ? '</ol>' : '</ul>');
+  return out + '</ul>';
 }
 function quoteInnerHTML(text){
   const lines = String(text).split('\n');
@@ -1439,9 +1452,6 @@ function chrome(label, idx, total){
   const pg = (state.showPage && !long)
     ? `<i class="fl"></i><span class="pg">${idx}<em>/${total}</em></span><i class="fl"></i>` : '';
   const by = (state.by && state.signFooter) ? esc(state.by) : '';
-  /* 右下角大号页码：位数按总页数确定——至少两位（"01"），
-     总页数达三位数补足三位（"010"），达四位数补足四位（"0114"）；
-     由"大号页码"开关控制（默认开启），长图模式不显示 */
   const wmDigits = Math.max(2, String(total).length);
   const wmText = String(idx).padStart(wmDigits, '0');
   const wmNum = (long || !state.showWmNum) ? ''
@@ -1954,11 +1964,7 @@ $('btnClear').addEventListener('click', ()=>{
   toast('已清空，可点「示例」恢复演示文稿');
 });
 
-/* ================= 网页图标（favicon） =================
-   自动探测根目录下的 ico.png：文件存在则将其设为浏览器标签页图标；
-   不存在则不做任何更改，保持浏览器原有显示。
-   日后更换图标：用同名文件 ico.png 替换根目录原文件即可
-   （更换后浏览器可能缓存旧图标，按 Ctrl+F5 强制刷新可见）。 */
+/* ================= 网页图标（favicon） ================= */
 (function(){
   const ICO = 'ico.png';
   const probe = new Image();
@@ -2014,7 +2020,8 @@ const SAMPLE = [
 '',
 '1. 去菜市场或超市，买今晚的食材',
 '2. 找一家没去过的咖啡店坐半小时',
-'3. 回家路上不戴耳机，听真实世界的声音',
+'- 回家路上不戴耳机，听真实世界的声音',
+'- 顺路给家里带一束花',
 '',
 '### 挑一家顺眼的咖啡店',
 '',
